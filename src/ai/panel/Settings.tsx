@@ -5,6 +5,7 @@ import { baseOf, DEFAULT_CONTEXT, isCompatible, isLocal, listModels, PRESETS, PR
 import { explain } from '../errors'
 import { testConnection } from '../providers'
 import { setConnectors, useAi } from '../session'
+import { Servers } from './Servers'
 import { button, field, iconButton, primary } from './ui'
 
 const blank = (): Connector => ({ id: newId(), name: '', type: 'anthropic', apiKey: '', baseURL: '', models: [] })
@@ -18,9 +19,12 @@ export function Settings({ onClose }: { onClose: () => void }) {
   const [first] = useState(blank)
   const draft = chosen ?? (connectors.length ? null : first)
   const [deleting, setDeleting] = useState<string | null>(null)
+  const [serverOpen, setServerOpen] = useState(false)
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto p-3 space-y-3 text-[12px]">
+      {/* Hidden, not removed, while a server is edited: a half-typed model form stays. */}
+      <div hidden={serverOpen} className="space-y-3">
       <div className="flex items-center gap-1">
         {connectors.length > 0 && (
           <button type="button" className={iconButton} aria-label={draft ? 'Back to connectors' : 'Back to chat'} onClick={draft ? () => setDraft(null) : onClose}>
@@ -79,6 +83,9 @@ export function Settings({ onClose }: { onClose: () => void }) {
           <button type="button" className={button} onClick={() => setDraft(blank())}>Add connector</button>
         </>
       )}
+      </div>
+      {/* Below the model form on first use, so it does not get in the way; hidden while a connector is edited. */}
+      {!chosen && <Servers onEditing={setServerOpen} />}
     </div>
   )
 }
@@ -305,7 +312,7 @@ function Form({ initial, onDone }: { initial: Connector; onDone: (c: Connector) 
       {status && <p role="status" className={`break-words ${status.bad ? 'text-danger' : 'text-muted'}`}>{status.text}</p>}
       <p className="text-[11px] text-muted">
         The key is stored unencrypted in this browser. Your messages and what is read from the canvas go straight to {baseOf(c) || 'the address above'}.
-        Archboard has no server.
+        MCP servers you add get what the model sends to their tools. Archboard has no server.
       </p>
     </form>
   )

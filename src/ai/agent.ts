@@ -2,12 +2,15 @@
 import { isStepCount, ToolLoopAgent, type LanguageModel, type LanguageModelUsage, type ModelMessage, type ToolSet } from 'ai'
 import { DEFAULT_CONTEXT, type Connector } from './connectors'
 import { SYSTEM_PROMPT } from './prompt'
+import type { ExternalTool } from './mcp'
 import { changesCanvas } from './tools'
 
 export type Mode = 'ask' | 'auto'
 export const MAX_STEPS = 25
 
-export const approvalFor = (name: string, mode: Mode) => (mode === 'ask' && changesCanvas(name) ? ('user-approval' as const) : undefined)
+/** In Ask mode: what changes the canvas, and every external tool its server does not mark as read-only. */
+export const approvalFor = (name: string, mode: Mode, external?: Pick<ExternalTool, 'readOnly'>) =>
+  mode === 'ask' && (external ? !external.readOnly : changesCanvas(name)) ? ('user-approval' as const) : undefined
 
 export interface Caching {
   /** Claude needs to be told what to cache. */
@@ -32,7 +35,7 @@ export function markLast(messages: ModelMessage[]): ModelMessage[] {
   }) as ModelMessage[]
 }
 
-/** Instructions and tool schemas, roughly, in tokens. */
+/** Instructions and built-in tool schemas, roughly, in tokens. */
 const OVERHEAD = 6000
 const tokens = (m: ModelMessage) => JSON.stringify(m).length / 4
 
@@ -41,8 +44,8 @@ const tokens = (m: ModelMessage) => JSON.stringify(m).length / 4
  * Whole turns only, so no tool result loses its call, and never the current one.
  * ponytail: estimated at four characters a token; use the reported counts if that proves too loose.
  */
-export function fit(messages: ModelMessage[], contextWindow: number): ModelMessage[] {
-  const room = contextWindow * 0.8 - OVERHEAD
+export function fit(messages: ModelMessage[], contextWindow: number, extra = 0): ModelMessage[] {
+  const room = contextWindow * 0.8 - OVERHEAD - extra
   let size = 0, from = -1
   for (let i = messages.length - 1; i >= 0; i--) {
     size += tokens(messages[i])
@@ -55,18 +58,20 @@ export function fit(messages: ModelMessage[], contextWindow: number): ModelMessa
 
 export function buildAgent(o: {
   model: LanguageModel; tools: ToolSet; caching: Caching; mode: () => Mode; contextWindow?: number; onUsage?: (u: LanguageModelUsage) => void
+  /** What is known of the tools that come from MCP servers, and the size of their schemas. */
+  external?: Map<string, ExternalTool>; externalTokens?: number
 }) {
   const { markers, promptCacheKey } = o.caching
   return new ToolLoopAgent({
     model: o.model,
     instructions: markers ? { role: 'system', content: SYSTEM_PROMPT, providerOptions: MARK } : SYSTEM_PROMPT,
     tools: o.tools,
-    toolApproval: ({ toolCall }) => approvalFor(toolCall.toolName, o.mode()),
+    toolApproval: ({ toolCall }) => approvalFor(toolCall.toolName, o.mode(), o.external?.get(toolCall.toolName)),
     // In order, so that an arrow can point at what the call before it added.
     toolCallConcurrency: 1,
     stopWhen: isStepCount(MAX_STEPS),
     prepareStep: ({ messages }) => {
-      const kept = fit(messages, o.contextWindow ?? DEFAULT_CONTEXT)
+      const kept = fit(messages, o.contextWindow ?? DEFAULT_CONTEXT, o.externalTokens)
       return { messages: markers ? markLast(kept) : kept }
     },
     // Nothing kept at OpenAI, so the history works with any key or model.

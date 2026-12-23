@@ -1,0 +1,14 @@
+# Local web search and page reading for the AI chat. No key or account needed.
+#   docker compose up -d, then add http://localhost:3000/mcp as an MCP server, without auth
+services:
+  web-mcp:
+    image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+    restart: unless-stopped
+    command: uvx --with "duckduckgo-mcp-server[browser]==0.7.1" duckduckgo-mcp-server@0.7.1 --transport streamable-http --host 0.0.0.0 --port 3000
+    ports:
+      # This computer only.
+      - "127.0.0.1:3000:3000"
+    environment:
+      DDG_ALLOWED_HOSTS: "localhost:*,127.0.0.1:*"
+      # Sites that may call it, comma-separated.
+      DDG_ALLOWED_ORIGINS: "http://localhost:*,https://07prajwal2000.github.io"

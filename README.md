@@ -51,15 +51,18 @@ model through Ollama or LM Studio.
 - **Draw, question or critique** a whole design, or select objects and right-click, **Add to AI chat**.
 - **You approve every change** before it touches the canvas, unless you switch to **Auto**.
 - **Recipes** for common work: design review, interview practice, capacity, failure modes, schemas, APIs, networks and more. Type `/` to pick one.
-- **Private.** Requests go straight from your browser to the provider you connect. Your key stays in this browser, unencrypted, and never
-  enters a canvas file, export or link.
+- **Look things up** by adding remote [MCP](https://modelcontextprotocol.io) servers (web search, page fetch, docs), so it can check current
+  prices and limits. The server has to accept requests from a browser (CORS). For free local search and page reading without a key, run
+  `docker compose up -d` in this repository and add `http://localhost:3000/mcp`.
+- **Private.** Requests go straight from your browser to the provider you connect, and to any MCP servers you add. Keys and credentials stay
+  in this browser, unencrypted, and never enter a canvas file, export or link.
 
 To start, press `Ctrl+I` (`Cmd+I` on macOS), choose a provider, paste a key and add a model. Prompt caching is on by default where the provider supports it.
 Details: [docs/reference.md](docs/reference.md#ai-chat).
 
 ## Why it is different
 
-- **Local first.** No account, no server. It installs as an app and works offline (the AI chat needs its provider).
+- **Local first.** No account, no server. It installs as an app and works offline (the AI chat needs a network or a local model).
 - **Real files.** In Chrome and Edge, open a file or a folder and save back to disk, so diagrams live in your repository.
 - **SQL and OpenAPI both ways.** Import what you have, export what you drew.
 - **Structured blocks, not just boxes.** Tables have columns, APIs have endpoints, components have fields, arrows attach to rows.

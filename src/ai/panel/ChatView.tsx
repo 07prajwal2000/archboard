@@ -13,6 +13,7 @@ import {
 import { useChips } from '../index'
 import { Composer, type Draft } from './Composer'
 import { ApprovalCard, Message, pendingIn } from './Messages'
+import { ToolsMenu } from './Tools'
 import { button, field, iconButton } from './ui'
 
 const STARTERS = ['design-from-scratch', 'design-review', 'explain-diagram', 'interview-practice', 'failure-modes', 'database-schema']
@@ -36,6 +37,7 @@ export function ChatView({ session, onSettings }: { session: Session; onSettings
   const mode = session.state((s) => s.mode)
   const usage = session.state((s) => s.usage)
   const turn = session.state((s) => s.turn)
+  const failed = session.state((s) => s.failed)
   const connectors = useAi((s) => s.connectors) ?? []
   const picked = useAi((s) => s.picked)
   // Undo is only on offer while the canvas is as the assistant left it.
@@ -66,12 +68,16 @@ export function ChatView({ session, onSettings }: { session: Session; onSettings
   })
 
   // Only the end of a reply is announced, not every token.
+  const asksExternal = pending.some((p) => p.external)
   const was = useRef(busy)
   useEffect(() => {
-    if (was.current && !busy) setSaid(pending.length ? 'Changes are waiting for your approval.' : status === 'error' ? '' : 'Reply finished.')
+    if (was.current && !busy) {
+      const waiting = asksExternal ? 'A tool call is waiting for your approval.' : 'Changes are waiting for your approval.'
+      setSaid(pending.length ? waiting : status === 'error' ? '' : 'Reply finished.')
+    }
     else if (busy) setSaid('')
     was.current = busy
-  }, [busy, status, pending.length])
+  }, [busy, status, pending.length, asksExternal])
 
   useEffect(() => {
     if (!restore) return
@@ -229,6 +235,11 @@ export function ChatView({ session, onSettings }: { session: Session; onSettings
           </div>
         )}
         {messages.map((m) => <Message key={m.id} message={m} />)}
+        {failed.length > 0 && (
+          <div role="status" className="rounded-md border border-danger/50 px-2.5 py-1.5 space-y-1 text-[11px] break-words">
+            {failed.map((f, i) => <p key={i}>Going on without the MCP server {f.name}. {f.why}</p>)}
+          </div>
+        )}
         {status === 'submitted' && <p className="text-[11px] text-muted">Waiting for the model…</p>}
         {pending.length > 0 && (
           <ApprovalCard
@@ -274,6 +285,7 @@ export function ChatView({ session, onSettings }: { session: Session; onSettings
         footer={usageText(usage, connectors.find((c) => c.id === picked?.connectorId)?.contextWindow ?? DEFAULT_CONTEXT)}
         controls={
           <>
+            <ToolsMenu session={session} />
             <select
               aria-label="Model"
               value={picked ? `${picked.connectorId}\n${picked.model}` : ''}
@@ -296,7 +308,7 @@ export function ChatView({ session, onSettings }: { session: Session; onSettings
                   key={m}
                   type="button"
                   aria-pressed={mode === m}
-                  title={m === 'ask' ? 'Ask before changing the canvas' : 'Change the canvas without asking'}
+                  title={m === 'ask' ? 'Ask before changing the canvas or running a tool that may change things' : 'Change the canvas and run tools without asking'}
                   onClick={() => setMode(session, m)}
                   className={`h-5 px-1.5 rounded text-[11px] font-medium capitalize ${
                     mode === m ? (m === 'auto' ? 'bg-accent-soft text-accent' : 'bg-panel text-ink') : 'text-muted hover:text-ink'

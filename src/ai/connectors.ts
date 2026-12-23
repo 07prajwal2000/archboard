@@ -36,7 +36,7 @@ export const isCompatible = (type: ProviderType) => type.endsWith('-compatible')
 export const isLocal = (url: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/i.test(url)
 export const baseOf = (c: Pick<Connector, 'type' | 'baseURL'>) => (isCompatible(c.type) ? c.baseURL.replace(/\/+$/, '') : PROVIDERS[c.type].host)
 
-const db = createStore('archboard-ai', 'kv')
+export const db = createStore('archboard-ai', 'kv')
 export const loadConnectors = async () => (await get<Connector[]>('connectors', db)) ?? []
 export const saveConnectors = (list: Connector[]) => set('connectors', list, db)
 

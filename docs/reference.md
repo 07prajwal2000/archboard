@@ -63,11 +63,11 @@ downloads it. SQL (`CREATE TABLE`, Postgres first) and OpenAPI 3.x JSON are impo
 
 Optional, in the right panel's second tab (`Mod+I`). It talks to a provider you connect: Claude, OpenAI, Gemini, OpenRouter,
 or any OpenAI- or Claude-compatible endpoint (presets for DeepSeek, Groq, Ollama and LM Studio). Requests go straight from your
-browser to that provider; nothing is sent until you connect one.
+browser to that provider and to the [MCP servers](#mcp-servers) you add; nothing is sent until you connect one.
 
 - **Keys** are stored unencrypted in this browser (IndexedDB), apart from canvases. They never enter a canvas file, export, link or chat record.
 - **Context window** is set per connector (default 256000 tokens). The line under the model shows how much the last request filled; near the limit the oldest turns are left out of requests, and stay in the chat.
-- **What is sent**: your messages, a short summary of the canvas with each one, and whatever the model reads with its tools.
+- **What is sent**: to the provider, your messages, a short summary of the canvas with each one, and whatever the model reads with its tools, MCP results included. To an MCP server, what the model puts in a call to its tools.
 - **Editing**: in **Ask** mode every change waits for your approval; **Auto** applies them. "Undo changes" takes back the last turn
   while nothing else has been edited. The mode is kept with each canvas's chat, and a new canvas or newly opened file starts in Ask.
 - **Chats** are kept per canvas in this browser, not in the file, and are deleted with the canvas. A canvas can have several: the panel's top row names the open one and has the history list, new chat and settings. The model and Ask/Auto sit under the message box.
@@ -75,6 +75,25 @@ browser to that provider; nothing is sent until you connect one.
 - **Local models**: only `http://localhost` and `http://127.0.0.1` can be reached without HTTPS. Ollama has to allow this site:
   start it with `OLLAMA_ORIGINS` set to the site's origin.
 - The panel is downloaded when first opened and is not part of the offline cache.
+
+### MCP servers
+
+Remote [Model Context Protocol](https://modelcontextprotocol.io) servers give the model tools such as web search, page fetch and docs, so
+it can look up what it does not know, such as current prices. Add them in AI settings; there are presets for Exa, Jina, Firecrawl,
+Context7 and Microsoft Learn, and some need a token from their owner.
+
+- **CORS**: Archboard has no server, so your browser calls the MCP server itself. The server must accept requests from the site's origin.
+  If it refuses, it will not work here, and only the server's owner can change that. **Test** in the form tells you whether it connects.
+- **Local search**: `docker-compose.yml` runs a DuckDuckGo search and page-fetch server, without a key, for this computer only. Start it with
+  `docker compose up -d`, then add `http://localhost:3000/mcp` as **Other server**. On your own domain, add its origin to `DDG_ALLOWED_ORIGINS`.
+- **What works**: Streamable HTTP over `https`, or `http` on `localhost`, with no authentication, a bearer token, Basic or custom headers.
+  Not command (stdio) servers, OAuth sign-in or the older SSE transport. Only tools are used. Images and other binary results are left out,
+  and long text is cut.
+- **Per chat**: the wrench beside the model picker switches servers and single tools off. Everything else is on, new servers included.
+- **Approval**: in **Ask** mode a tool the server marks as read-only runs by itself; any other shows its server, tool and full input first.
+  **Auto** runs all. "Undo changes" is about the canvas and takes back nothing an external tool did.
+- **Privacy**: the model chooses what to send, which can include details of the canvas, and a server's results can try to steer the model.
+  Add only servers you trust. Credentials are stored unencrypted in this browser, and never enter a canvas file, export or chat record.
 
 ## Cloud icons
 

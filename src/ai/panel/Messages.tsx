@@ -2,15 +2,13 @@ import { getToolName, isToolUIPart } from 'ai'
 import { Trash2 } from 'lucide-react'
 import { memo, useEffect, useState } from 'react'
 import { setHighlight } from '../../canvas'
-import { describeChanges, toolLine, type Call, type Change } from '../describe'
+import { describeChanges, externalOf, toolLine, type Call, type Change } from '../describe'
 import type { ChatMessage } from '../history'
 import { Markdown } from './Markdown'
 import { button, primary } from './ui'
 
-const json = (value: unknown) => {
-  const text = JSON.stringify(value, null, 1) ?? ''
-  return text.length > 4000 ? `${text.slice(0, 4000)}…` : text
-}
+const clip = (text: string) => (text.length > 4000 ? `${text.slice(0, 4000)}…` : text)
+const json = (value: unknown) => clip(JSON.stringify(value, null, 1) ?? '')
 const summary = 'cursor-pointer select-none rounded text-[11px] text-muted hover:text-ink'
 const raw = 'mt-1 max-h-48 overflow-auto rounded border border-line bg-raised p-2 font-mono text-[10px] whitespace-pre-wrap break-words'
 
@@ -44,8 +42,9 @@ export const Message = memo(function Message({ message }: { message: ChatMessage
         const failed = part.state === 'output-error' ? part.errorText : undefined
         return (
           <details key={part.toolCallId}>
-            <summary className={summary}>{toolLine(getToolName(part), part.state, part.input, output)}</summary>
-            <pre className={raw}>{json(part.input)}{failed ? `\n\n${failed}` : output !== undefined ? `\n\n${json(output)}` : ''}</pre>
+            <summary className={summary}>{toolLine(getToolName(part), part.state, part.input, output, externalOf(part))}</summary>
+            {/* Text, as MCP tools return it, is shown as it is. */}
+            <pre className={raw}>{json(part.input)}{failed ? `\n\n${failed}` : output !== undefined ? `\n\n${typeof output === 'string' ? clip(output) : json(output)}` : ''}</pre>
           </details>
         )
       })}
@@ -58,29 +57,46 @@ export function pendingIn(message: ChatMessage | undefined): Pending[] {
   if (message?.role !== 'assistant') return []
   return message.parts.flatMap((part) =>
     isToolUIPart(part) && part.state === 'approval-requested' && !part.approval.isAutomatic
-      ? [{ approvalId: part.approval.id, name: getToolName(part), input: part.input }]
+      ? [{ approvalId: part.approval.id, name: getToolName(part), input: part.input, external: externalOf(part) }]
       : [])
 }
 
 /** One card for everything the model wants to change at once. */
 export function ApprovalCard({ calls, onAnswer }: { calls: Pending[]; onAnswer: (approved: boolean, reason?: string, auto?: boolean) => void }) {
   const [reason, setReason] = useState('')
-  const [changes] = useState<Change[]>(() => describeChanges(calls))
+  const [changes] = useState<Change[]>(() => describeChanges(calls.filter((c) => !c.external)))
+  // Canvas wording only fits a card with nothing but canvas changes.
+  const external = calls.filter((c) => c.external)
+  const [title, apply] = !external.length
+    ? [changes.length === 1 ? 'Proposed change' : `${changes.length} proposed changes`, 'Apply']
+    : [changes.length ? 'Proposed actions' : external.length === 1 ? 'External tool call' : `${external.length} external tool calls`, 'Allow']
   const all = changes.flatMap((c) => c.ids)
   const clear = () => setHighlight([])
   useEffect(() => clear, [])
 
   return (
     <section
-      aria-label="Proposed changes"
+      aria-label={external.length ? title : 'Proposed changes'}
       className="rounded-md border border-accent/60 bg-panel"
       onPointerEnter={() => setHighlight(all)}
       onPointerLeave={clear}
     >
       <h3 className="px-2.5 py-1.5 border-b border-line text-[11px] font-semibold uppercase tracking-wide">
-        {changes.length === 1 ? 'Proposed change' : `${changes.length} proposed changes`}
+        {title}
       </h3>
-      <ul className="max-h-56 overflow-y-auto py-1">
+      {external.map((call) => (
+        <div key={call.approvalId} className="px-2.5 py-1.5 space-y-1">
+          <dl className="ai-call text-[12px]">
+            <dt className="text-muted">Server</dt>
+            <dd className="min-w-0 break-words">{call.external!.server}</dd>
+            <dt className="text-muted">Tool</dt>
+            <dd className="min-w-0 break-words font-mono text-[11px]">{call.external!.tool}</dd>
+          </dl>
+          {/* In full: this is what leaves the browser. */}
+          <pre tabIndex={0} aria-label={`Input for ${call.external!.tool}`} className={raw}>{JSON.stringify(call.input, null, 1)}</pre>
+        </div>
+      ))}
+      <ul hidden={!changes.length} className="max-h-56 overflow-y-auto py-1">
         {changes.map((change, i) => (
           <li
             key={i}
@@ -107,9 +123,9 @@ export function ApprovalCard({ calls, onAnswer }: { calls: Pending[]; onAnswer: 
           className="w-full h-6 px-2 rounded border border-line bg-raised text-[11px] outline-none focus:border-accent"
         />
         <div className="flex flex-wrap gap-1.5">
-          <button type="button" className={primary} onClick={() => onAnswer(true)}>Apply</button>
+          <button type="button" className={primary} onClick={() => onAnswer(true)}>{apply}</button>
           <button type="button" className={button} onClick={() => onAnswer(false, reason.trim() || undefined)}>Reject</button>
-          <button type="button" className={button} onClick={() => onAnswer(true, undefined, true)}>Apply and switch to Auto</button>
+          <button type="button" className={button} onClick={() => onAnswer(true, undefined, true)}>{apply} and switch to Auto</button>
         </div>
       </div>
     </section>

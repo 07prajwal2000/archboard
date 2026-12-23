@@ -59,7 +59,7 @@ export function Composer({ draft, setDraft, busy, inputRef, onSend, onStop, foot
   }
 
   return (
-    <div className="shrink-0 border-t border-line p-2 space-y-1.5">
+    <div className="relative shrink-0 border-t border-line p-2 space-y-1.5">
       {menu.length > 0 && (
         <ul role="listbox" aria-label="Recipes" id="ai-recipes" className="max-h-48 overflow-y-auto rounded border border-line bg-panel py-1">
           {menu.map((r) => (

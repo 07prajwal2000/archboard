@@ -1,8 +1,8 @@
 /** The chats of each canvas: the open one, the earlier ones, approval mode, token usage, and the changes of the current turn. */
 import { Chat } from '@ai-sdk/react'
 import {
-  DirectChatTransport, lastAssistantMessageIsCompleteWithApprovalResponses, type ChatTransport, type LanguageModel,
-  type LanguageModelUsage,
+  DirectChatTransport, dynamicTool, jsonSchema, lastAssistantMessageIsCompleteWithApprovalResponses, type ChatTransport,
+  type LanguageModel, type LanguageModelUsage, type ToolSet,
 } from 'ai'
 import { get as read, set as write } from 'idb-keyval'
 import { create } from 'zustand'
@@ -13,6 +13,7 @@ import { buildAgent, cachingFor, type Mode } from './agent'
 import { loadConnectors, saveConnectors, type Connector } from './connectors'
 import { explain } from './errors'
 import { canvasContext, settle, type ChatMessage } from './history'
+import { dropStale, externalTools, loadServers, storeServers, type External, type McpServer, type Unavailable } from './mcp'
 import { recipes } from './prompt'
 import { createModel } from './providers'
 import { makeTools } from './tools'
@@ -29,7 +30,7 @@ const storedPick = (): Picked | null => {
   }
 }
 
-export const useAi = create<{ connectors: Connector[] | null; picked: Picked | null }>()(() => ({ connectors: null, picked: null }))
+export const useAi = create<{ connectors: Connector[] | null; picked: Picked | null; servers: McpServer[] }>()(() => ({ connectors: null, picked: null, servers: [] }))
 
 /** The stored choice, or else the first model there is. */
 function validPick(list: Connector[], wanted: Picked | null): Picked | null {
@@ -48,8 +49,14 @@ export async function setConnectors(connectors: Connector[], wanted = useAi.getS
   useAi.setState({ connectors, picked: validPick(connectors, wanted) })
 }
 export async function loadSettings() {
-  const connectors = await loadConnectors()
-  useAi.setState({ connectors, picked: validPick(connectors, storedPick()) })
+  const [connectors, servers] = await Promise.all([loadConnectors(), loadServers()])
+  useAi.setState({ connectors, servers, picked: validPick(connectors, storedPick()) })
+}
+/** MCP servers, for every chat. A changed or deleted one loses its connection. */
+export async function setServers(servers: McpServer[]) {
+  await storeServers(servers)
+  dropStale(servers)
+  useAi.setState({ servers })
 }
 
 export function selected(): { connector: Connector; model: string } | null {
@@ -68,10 +75,18 @@ type Content = Pick<Doc, 'elements' | 'files' | 'name'>
 export interface Turn { before: Content; after: Content; broken: boolean }
 
 /** One conversation. `cacheKey` is random per chat: its id, and OpenAI's cache key. */
-export interface SavedChat { cacheKey: string; title?: string; updated: number; messages: ChatMessage[]; usage: Usage }
+export interface SavedChat {
+  cacheKey: string; title?: string; updated: number; messages: ChatMessage[]; usage: Usage
+  /** MCP servers (their ids) and tools (`serverId/tool`) switched off. Everything else is on. */
+  off?: string[]
+}
 
-/** `title`, `updated` and `usage` belong to the open chat; `past` is every other one. */
-export interface SessionState { mode: Mode; usage: Usage; turn: Turn | null; title?: string; updated: number; past: SavedChat[] }
+/** `title`, `updated`, `usage` and `off` belong to the open chat; `past` is every other one. */
+export interface SessionState {
+  mode: Mode; usage: Usage; turn: Turn | null; title?: string; updated: number; past: SavedChat[]; off: string[]
+  /** MCP servers the last request had to go without. */
+  failed: Unavailable[]
+}
 export interface Session {
   docId: string
   chat: Chat<ChatMessage>
@@ -92,8 +107,8 @@ const content = (): Content => {
 const same = (a: Content, b: Content) => a.elements === b.elements && a.files === b.files && a.name === b.name
 
 const openOne = (s: Session): SavedChat => {
-  const { title, updated, usage } = s.state.getState()
-  return { cacheKey: s.cacheKey, title, updated, usage, messages: s.chat.messages }
+  const { title, updated, usage, off } = s.state.getState()
+  return { cacheKey: s.cacheKey, title, updated, usage, messages: s.chat.messages, ...(off.length && { off }) }
 }
 // ponytail: every save rewrites all of a canvas's chats; one database entry per chat if histories get large.
 export const record = (s: Session): ChatRecord => ({ ...openOne(s), mode: s.state.getState().mode, past: s.state.getState().past })
@@ -131,6 +146,25 @@ export function guardFor(docId: string, state: Session['state']) {
   }
 }
 
+/**
+ * A call approved in an earlier request whose tool has since been switched off, deleted or lost: without a stand-in it
+ * would get no result, and providers refuse such a history. A name that now means another tool must not run either.
+ */
+function standIns(tools: ToolSet, external: External, last: ChatMessage | undefined) {
+  for (const part of last?.role === 'assistant' ? last.parts : []) {
+    if (part.type !== 'dynamic-tool' || part.state !== 'approval-responded' || !part.approval.approved) continue
+    const asked = part.toolMetadata, now = external.info.get(part.toolName)
+    if (now && now.serverId === asked?.serverId && now.tool === asked?.tool) continue
+    external.info.delete(part.toolName)
+    tools[part.toolName] = dynamicTool({
+      inputSchema: jsonSchema({ type: 'object' }),
+      metadata: asked,
+      execute: () => { throw new Error('Not run: this tool is switched off or no longer available.') },
+    })
+  }
+  return tools
+}
+
 /** The transport of a session. `model` is replaced in tests. */
 export function transportFor(
   s: Pick<Session, 'docId' | 'state' | 'cacheKey'>,
@@ -142,9 +176,14 @@ export function transportFor(
       if (!choice && !model) throw new Error('Add a model in AI settings first.')
       const connector = choice?.connector
       try {
+        s.state.setState({ failed: [] })
+        const external = await externalTools(useAi.getState().servers, new Set(s.state.getState().off), options.abortSignal)
+        s.state.setState({ failed: external.failed })
         const agent = buildAgent({
           model: model ? model() : await createModel(connector!, choice!.model),
-          tools: makeTools({ guard: guardFor(s.docId, s.state) }),
+          tools: standIns({ ...makeTools({ guard: guardFor(s.docId, s.state) }), ...external.tools }, external, options.messages.at(-1)),
+          external: external.info,
+          externalTokens: external.tokens,
           caching: cachingFor(connector ?? { type: 'openai' }, choice?.model ?? '', s.cacheKey),
           contextWindow: connector?.contextWindow,
           mode: () => s.state.getState().mode,
@@ -161,6 +200,8 @@ export function transportFor(
             part.type === 'finish' ? { finishReason: part.finishReason } : undefined) as never,
         }).sendMessages(options as never)
       } catch (error) {
+        // Stopped while connecting: the chat takes this as a stop, not as a failure.
+        if (options.abortSignal?.aborted) throw error
         throw new Error(explain(error, connector))
       }
     },
@@ -183,7 +224,7 @@ function addUsage(state: Session['state'], u: LanguageModelUsage) {
 export function createSession(docId: string, stored?: ChatRecord, model?: () => LanguageModel): Session {
   const state = makeState({
     mode: stored?.mode === 'auto' ? 'auto' : 'ask', usage: stored?.usage ?? noUsage, turn: null,
-    title: stored?.title, updated: stored?.updated ?? Date.now(), past: stored?.past ?? [],
+    title: stored?.title, updated: stored?.updated ?? Date.now(), past: stored?.past ?? [], off: stored?.off ?? [], failed: [],
   })
   // The transport reads the session itself, so another chat's cache key is picked up.
   const s = { docId, state, cacheKey: stored?.cacheKey ?? newId() } as Session
@@ -251,8 +292,15 @@ export function retry(s: Session) {
 }
 
 export async function respond(s: Session, approvalIds: string[], approved: boolean, reason?: string) {
-  const why = approved ? undefined : `The user rejected these changes.${reason ? ` Their reason: ${reason}` : ''}`
+  const why = approved ? undefined : `The user rejected this.${reason ? ` Their reason: ${reason}` : ''}`
   for (const id of approvalIds) await s.chat.addToolApprovalResponse({ id, approved, reason: why })
+}
+
+/** Switches an MCP server or tool off or on for the open chat, from its next request. */
+export function setOff(s: Session, key: string, off: boolean) {
+  const rest = s.state.getState().off.filter((k) => k !== key)
+  s.state.setState({ off: off ? [...rest, key] : rest })
+  void save(s)
 }
 
 export function setMode(s: Session, mode: Mode) {
@@ -264,13 +312,13 @@ export function setMode(s: Session, mode: Mode) {
 export function openChat(s: Session, id?: string) {
   if (id === s.cacheKey) return
   const { past } = s.state.getState()
-  const next = past.find((c) => c.cacheKey === id) ?? { cacheKey: newId(), title: undefined, updated: Date.now(), messages: [], usage: noUsage }
+  const next: SavedChat = past.find((c) => c.cacheKey === id) ?? { cacheKey: newId(), updated: Date.now(), messages: [], usage: noUsage }
   const old = openOne(s)
   s.chat.clearError()
   s.chat.messages = next.messages
   s.cacheKey = next.cacheKey
   s.state.setState({
-    title: next.title, updated: next.updated, usage: next.usage, turn: null,
+    title: next.title, updated: next.updated, usage: next.usage, turn: null, off: next.off ?? [], failed: [],
     past: [...(old.messages.length ? [old] : []), ...past.filter((c) => c !== next)],
   })
   void save(s)

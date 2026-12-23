@@ -4,7 +4,18 @@ import type { Element } from '../core/types'
 import { catalog } from '../shapes'
 import { labelOf } from './history'
 
-export interface Call { name: string; input: unknown; output?: unknown }
+export interface Call {
+  name: string; input: unknown; output?: unknown
+  /** Set for a tool of an MCP server. */
+  external?: External
+}
+export interface External { server: string; tool: string }
+
+/** Which server and tool a chat's tool call belongs to; nothing for a built-in one. */
+export function externalOf(part: { toolMetadata?: unknown }): External | undefined {
+  const m = part.toolMetadata as Partial<External> | undefined
+  return m?.server && m.tool ? { server: m.server, tool: m.tool } : undefined
+}
 export interface Change {
   text: string
   /** Existing elements it touches, highlighted on hover. */
@@ -98,8 +109,10 @@ const DOING: Record<string, [doing: string, done: string]> = {
   import_openapi: ['Importing OpenAPI', 'Imported OpenAPI'],
 }
 
-export function toolLine(name: string, state: string, input: unknown, output: unknown): string {
-  const [doing, done] = DOING[name] ?? [name, name]
+export function toolLine(name: string, state: string, input: unknown, output: unknown, external?: External): string {
+  const [doing, done] = external
+    ? [`Calling ${external.server}: ${external.tool}`, `Called ${external.server}: ${external.tool}`]
+    : DOING[name] ?? [name, name]
   if (state === 'output-error') return `${doing}: failed`
   if (state === 'output-denied' || state === 'approval-responded') return state === 'output-denied' ? `${doing}: rejected` : doing
   if (state === 'approval-requested') return `${doing}: waiting for approval`
