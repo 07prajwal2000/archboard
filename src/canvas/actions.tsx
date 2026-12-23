@@ -1,6 +1,6 @@
 /** Everything the canvas can do from a key, menu or the command palette. */
 import {
-  Circle, Diamond, Eraser, Frame, Hand, Lock, Minus, MousePointer2, MoveUpRight, Pencil, Spotlight, Square, Type,
+  Circle, Diamond, Eraser, Frame, Hand, Lock, Minus, MousePointer2, MoveUpRight, Pencil, Spotlight, Square, StickyNote, Type,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { byId, cloneElements, groupElements, reorder, ungroupElements, updateElements, type ElementPatch } from '../core/commands'
@@ -149,6 +149,7 @@ export const canvasActions: Action[] = [
   tool('line', 'Line', <Minus {...i} />, 'l', '6'),
   tool('draw', 'Draw', <Pencil {...i} />, 'p', '7'),
   tool('text', 'Text', <Type {...i} />, 't', '8'),
+  tool('note', 'Sticky note', <StickyNote {...i} />, 'n'),
   tool('eraser', 'Eraser', <Eraser {...i} />, 'e', '0'),
   tool('frame', 'Frame', <Frame {...i} />, 'f'),
   tool('laser', 'Laser pointer', <Spotlight {...i} />, 'k'),

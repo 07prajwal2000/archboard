@@ -30,7 +30,7 @@ interface Base extends Box {
   frameId: string | null
 }
 
-export interface ShapeElement extends Base { type: 'rect' | 'ellipse' | 'diamond'; text: string }
+export interface ShapeElement extends Base { type: 'rect' | 'ellipse' | 'diamond' | 'note'; text: string }
 export interface TextElement extends Base { type: 'text'; text: string; autoWidth: boolean }
 export interface DrawElement extends Base { type: 'draw'; points: Point[]; pressures: number[] }
 export interface ImageElement extends Base { type: 'image'; fileId: string }
@@ -116,5 +116,5 @@ export interface Doc {
 }
 
 export type Tool =
-  | 'select' | 'hand' | 'rect' | 'ellipse' | 'diamond' | 'arrow' | 'line' | 'draw'
+  | 'select' | 'hand' | 'rect' | 'ellipse' | 'diamond' | 'note' | 'arrow' | 'line' | 'draw'
   | 'text' | 'frame' | 'eraser' | 'laser'

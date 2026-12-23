@@ -2,7 +2,7 @@
 import { getStroke } from 'perfect-freehand'
 import { memo } from 'react'
 import { useStore } from '../core/store'
-import type { ArrowHead, DrawElement, Element, ImageElement, LineElement, Point, Style } from '../core/types'
+import type { ArrowHead, DrawElement, Element, ImageElement, LineElement, Point, ShapeElement, Style } from '../core/types'
 import { defOf, drawPoints, fit, isLine, labelOf, type Label } from './box'
 import { add, dist, lerp, unit } from './geometry'
 import type { Route } from './line'
@@ -16,6 +16,10 @@ const stroked = (s: Style) => ({
 })
 /** Text keeps the theme color when the outline is hidden. */
 export const textColor = (s: Style) => (s.stroke === 'none' ? 'var(--color-ink)' : paint(s.stroke))
+
+/** A note's ink does not follow the theme, because its paper does not. */
+export const inkOf = (e: Element) =>
+  e.type === 'note' && (e.style.stroke === 'auto' || e.style.stroke === 'none') ? 'var(--color-note-ink)' : textColor(e.style)
 
 export function Text({ label, color }: { label: Label; color: string }) {
   const { align, maxWidth, style, lh, baseline } = label
@@ -54,7 +58,7 @@ export const ElementView = memo(function ElementView({ el: raw, route, editing, 
   return (
     <g transform={spin} opacity={s.opacity * dim}>
       <Body el={el} />
-      {label && !!label.lines.join('') && <Text label={label} color={el.type === 'frame' ? 'var(--color-muted)' : textColor(s)} />}
+      {label && !!label.lines.join('') && <Text label={label} color={el.type === 'frame' ? 'var(--color-muted)' : inkOf(el)} />}
     </g>
   )
 })
@@ -66,11 +70,28 @@ function Body({ el }: { el: Element }) {
     case 'text': return null
     case 'draw': return <Freehand el={el} />
     case 'image': return <Picture el={el} />
+    case 'note': return <Note el={el} />
     case 'ellipse': return <ellipse cx={x + w / 2} cy={y + h / 2} rx={w / 2} ry={h / 2} {...look} />
     case 'diamond': return <polygon points={`${x + w / 2},${y} ${x + w},${y + h / 2} ${x + w / 2},${y + h} ${x},${y + h / 2}`} strokeLinejoin="round" {...look} />
     case 'frame': return <rect x={x} y={y} width={w} height={h} rx={s.radius} {...look} stroke={s.stroke === 'auto' ? 'var(--color-muted)' : s.stroke} />
     default: return <rect x={x} y={y} width={w} height={h} rx={Math.min(s.radius, w / 2, h / 2)} {...look} />
   }
+}
+
+/** Flat paper with a folded bottom-right corner. No outline; the fold is no larger than the text padding. */
+function Note({ el }: { el: ShapeElement }) {
+  const { x, y, w, h, style: s } = el
+  const r = Math.min(2, w / 2, h / 2), f = Math.min(12, w / 4, h / 4), right = x + w, bottom = y + h
+  const fill = s.fill === 'none' || s.fill === 'auto' ? 'var(--color-note-yellow)' : s.fill
+  const fold = `M${right - f} ${bottom}V${bottom - f}H${right}Z`
+  return (
+    <>
+      <path d={`M${x + r} ${y}H${right - r}Q${right} ${y} ${right} ${y + r}V${bottom - f}L${right - f} ${bottom}H${x + r}Q${x} ${bottom} ${x} ${bottom - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`} fill={fill} />
+      {/* The same paper, shaded: works for any fill and in any SVG viewer. */}
+      <path d={fold} fill={fill} />
+      <path d={fold} fill="var(--color-note-ink)" fillOpacity={0.16} />
+    </>
+  )
 }
 
 function Picture({ el }: { el: ImageElement }) {

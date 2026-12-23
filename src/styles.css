@@ -33,6 +33,16 @@
   --color-accent-soft: #22305a;
   --color-danger: #f07070;
 }
+/* Sticky notes are paper: the same in both themes. Outside @theme so that unused ones are not dropped from the build. */
+:root {
+  --color-note-ink: #1f2328;
+  --color-note-yellow: #fdf0a3;
+  --color-note-orange: #ffd8a8;
+  --color-note-pink: #fcd0e1;
+  --color-note-purple: #e5d4fa;
+  --color-note-blue: #cfe4fd;
+  --color-note-green: #d0f0c4;
+}
 html, body, #root { height: 100%; margin: 0; }
 body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); font-size: 13px; overflow: hidden; }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }

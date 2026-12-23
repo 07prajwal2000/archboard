@@ -58,7 +58,7 @@ examples: [e-commerce schema and API](examples/ecommerce-schema-api.archboard.js
 | Keys | Action | Keys | Action |
 |---|---|---|---|
 | `V` / `H` | Select / hand | `Mod+K` | Command palette |
-| `R` `D` `O` | Rectangle, diamond, ellipse | `/` | Insert component or template |
+| `R` `D` `O` `N` | Rectangle, diamond, ellipse, sticky note | `/` | Insert component or template |
 | `A` / `L` | Arrow / line | `Mod+Z` / `Mod+D` | Undo / duplicate |
 | `P` / `T` / `F` | Draw / text / frame | `Mod+G` | Group |
 | `E` / `K` | Eraser / laser pointer | `Shift+1` | Zoom to fit |

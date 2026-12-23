@@ -138,6 +138,7 @@ function summarizeElement(e: Element): Record<string, unknown> {
     case 'rect':
     case 'ellipse':
     case 'diamond':
+    case 'note':
     case 'text':
       return { ...base, text: e.text }
     case 'frame':
@@ -221,7 +222,7 @@ export function autoLayout(opts: {
 }
 
 const VALID_TYPES = [
-  'rect', 'ellipse', 'diamond', 'text', 'draw', 'image', 'frame',
+  'rect', 'ellipse', 'diamond', 'note', 'text', 'draw', 'image', 'frame',
   'line', 'arrow', 'node', 'table', 'api', 'ui',
 ] as const
 
@@ -302,7 +303,7 @@ export const agentTools: AgentTool[] = [
   },
   {
     name: 'add_elements',
-    description: 'Add one or more elements to the document as a single undo step.',
+    description: 'Add one or more elements to the document as a single undo step. A "note" is a sticky note with `text`, for comments, open questions and decisions.',
     inputSchema: {
       type: 'object',
       properties: {

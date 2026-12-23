@@ -151,6 +151,7 @@ import L_Sparkles from 'lucide-react/icons/sparkles'
 import L_Split from 'lucide-react/icons/split'
 import L_SquareTerminal from 'lucide-react/icons/square-terminal'
 import L_Store from 'lucide-react/icons/store'
+import L_StickyNote from 'lucide-react/icons/sticky-note'
 import L_Table from 'lucide-react/icons/table'
 import L_TableProperties from 'lucide-react/icons/table-properties'
 import L_Tablet from 'lucide-react/icons/tablet'
@@ -456,6 +457,7 @@ const lucideIcons: Record<string, { label: string; Component: LucideIcon }> = {
   'map-pin': { label: 'Map Pin', Component: L_MapPin },
   'megaphone': { label: 'Megaphone', Component: L_Megaphone },
   'merge': { label: 'Merge', Component: L_Merge },
+  'sticky-note': { label: 'Sticky Note', Component: L_StickyNote },
   'message-square': { label: 'Message Square', Component: L_MessageSquare },
   'message-square-code': { label: 'Message Square Code', Component: L_MessageSquareCode },
   'message-square-quote': { label: 'Message Square Quote', Component: L_MessageSquareQuote },

@@ -6,7 +6,7 @@ import type { Element } from '../core/types'
 import { defOf, fit, isLine, labelOf, textField, textOf, type Label } from './box'
 import { finishEdit, openEdit } from './edit'
 import { centerOf } from './geometry'
-import { textColor } from './render'
+import { inkOf } from './render'
 import { lineLabel } from './route'
 import { indexOf, routeOf } from './scene'
 
@@ -73,7 +73,7 @@ function TextEditor({ el }: { el: Element }) {
   const css: CSSProperties = {
     position: 'absolute', left: label.x - before, top: label.y, width: label.maxWidth + spare, height: Math.max(label.h, lh),
     margin: 0, padding: 0, border: 0, outline: 'none', resize: 'none', overflow: 'hidden', background: 'transparent',
-    font: `${s.fontSize}px / ${lh}px var(--font-${s.font})`, textAlign: label.align, color: el.type === 'frame' ? 'var(--color-ink)' : textColor(s),
+    font: `${s.fontSize}px / ${lh}px var(--font-${s.font})`, textAlign: label.align, color: el.type === 'frame' ? 'var(--color-ink)' : inkOf(el),
     whiteSpace: free ? 'pre' : 'pre-wrap', overflowWrap: 'break-word', textRendering: 'geometricPrecision', letterSpacing: 'normal',
     transform: el.angle && !line ? `rotate(${el.angle}rad)` : undefined, transformOrigin: `${c[0] - label.x + before}px ${c[1] - label.y}px`,
   }

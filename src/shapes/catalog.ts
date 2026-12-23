@@ -341,6 +341,7 @@ export const catalog: CatalogItem[] = [
   ...schemaItems,
   ...apiItems,
   ...uiItems,
+  { id: 'note.sticky', label: 'Sticky note', category: 'Notes', icon: 'lucide:sticky-note', keywords: ['sticky', 'note', 'comment', 'question', 'decision'], create: () => [{ type: 'note' }] },
 ]
 
 export const catalogCategories: string[] = Array.from(new Set(catalog.map((item) => item.category)))

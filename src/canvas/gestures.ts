@@ -1,5 +1,5 @@
 /** Pointer interaction. Every press starts a Drag, which owns the pointer until it ends. */
-import { addElements, byId, cloneElements, updateElements, type ElementPatch } from '../core/commands'
+import { addElements, makeElement, byId, cloneElements, updateElements, type ElementPatch } from '../core/commands'
 import { beginGesture, cancelGesture, change, commitGesture, setSelection, setTool, useStore } from '../core/store'
 import type { Box, Element, LineElement, Point, Tool } from '../core/types'
 import { defOf, fit, isLine, minOf } from './box'
@@ -618,7 +618,7 @@ function settle(ids: string[], adopts = true) {
 
 // ---- creating ----
 
-function create(type: 'rect' | 'ellipse' | 'diamond' | 'frame', at: Point, e: Mods) {
+function create(type: 'rect' | 'ellipse' | 'diamond' | 'note' | 'frame', at: Point, e: Mods) {
   const others = neighbours(new Set())
   const snapPoint = (p: Point, m: Mods): Point => {
     const s = snapTo([p[0]], [p[1]], { x: p[0], y: p[1], w: 0, h: 0 }, others, m)
@@ -641,6 +641,7 @@ function create(type: 'rect' | 'ellipse' | 'diamond' | 'frame', at: Point, e: Mo
       updateElements({ [id]: { ...b, w: Math.max(1, b.w), h: Math.max(1, b.h) } })
     },
     up() {
+      if (type === 'note') return finishNote(id, at)
       if (!id) {
         cancelGesture()
         if (!state().toolLocked) setTool('select')
@@ -650,6 +651,21 @@ function create(type: 'rect' | 'ellipse' | 'diamond' | 'frame', at: Point, e: Mo
       settle([id])
     },
   })
+}
+
+/**
+ * A click places a note of the default size. Typing starts at once, and the gesture stays open into the
+ * editing session, so that one undo takes the note and its text away together.
+ */
+function finishNote(id: string, [x, y]: Point) {
+  if (!id) {
+    const { w, h } = makeElement({ type: 'note' })
+    ;[id] = addElements([{ type: 'note', x: x - w / 2, y: y - h / 2 }], false)
+  }
+  adopt([id])
+  stop()
+  if (!state().toolLocked) setTool('select')
+  startEdit(id)
 }
 
 /** A new frame takes in what it was drawn around, and goes behind it. */
@@ -719,7 +735,7 @@ function laser(from: Point) {
 const tools: Record<Tool, (p: Point, e: Mods) => void> = {
   select, hand() {}, eraser: erase, laser,
   rect: (p, e) => create('rect', p, e), ellipse: (p, e) => create('ellipse', p, e),
-  diamond: (p, e) => create('diamond', p, e), frame: (p, e) => create('frame', p, e),
+  diamond: (p, e) => create('diamond', p, e), note: (p, e) => create('note', p, e), frame: (p, e) => create('frame', p, e),
   line: (p, e) => drawLine('line', p, e), arrow: (p, e) => drawLine('arrow', p, e),
   draw: freehand,
   // On release: the press itself still moves focus to the canvas, which would close the editor again.

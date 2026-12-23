@@ -13,6 +13,7 @@ export const textField = (e: Element) => ('text' in e ? 'text' : 'name' in e ? '
 export const textOf = (e: Element): string => ('text' in e ? e.text : 'name' in e ? e.name : '')
 
 const PAD = 8
+const NOTE_PAD = 12
 /** Fraction of the box, per axis, that text may use inside each outline. */
 const INSET: Partial<Record<Element['type'], number>> = { ellipse: Math.SQRT1_2, diamond: 0.5 }
 
@@ -23,6 +24,11 @@ export function minOf(e: Element): { w: number; h: number } {
   if (e.type === 'text') {
     const t = layoutText(e.text || ' ', e.style, e.autoWidth ? undefined : e.w)
     return { w: e.autoWidth ? Math.max(t.w, 2) : e.style.fontSize, h: t.h }
+  }
+  if (e.type === 'note') {
+    const w = e.style.fontSize + NOTE_PAD * 2
+    // Never less than one line, so the caret of an empty note is on its paper.
+    return { w, h: layoutText(e.text, e.style, Math.max(e.w, w) - NOTE_PAD * 2).h + NOTE_PAD * 2 }
   }
   if (e.type === 'rect' || e.type === 'ellipse' || e.type === 'diamond') {
     const k = INSET[e.type] ?? 1
@@ -61,6 +67,10 @@ export function labelOf(raw: Element): Label | null {
     const style: Style = { ...s, fontSize: 12, align: 'left' }
     const t = layoutText(e.name, style)
     return { ...t, x: e.x, y: e.y - t.lh - 4, maxWidth: Math.max(t.w, 40), align: 'left', style }
+  }
+  if (e.type === 'note') {
+    const w = e.w - NOTE_PAD * 2
+    return { ...layoutText(e.text, s, w), x: e.x + NOTE_PAD, y: e.y + NOTE_PAD, maxWidth: w, align: s.align, style: s }
   }
   const field = textField(e)
   if (!field || isLine(e)) return null

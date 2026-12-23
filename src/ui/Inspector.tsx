@@ -28,7 +28,7 @@ import {
 } from 'lucide-react'
 import { boundsOf } from '../canvas'
 import { setNodeAlign } from '../shapes'
-import { updateElements } from '../core/commands'
+import { noteFills, updateElements } from '../core/commands'
 import { newId, useStore } from '../core/store'
 import type {
   ApiElement,
@@ -89,11 +89,14 @@ export function Inspector() {
     updateElements(Object.fromEntries(selected.map((e) => [e.id, patch])))
   }
 
+  const allNotes = hasSel && selected.every((e) => e.type === 'note')
+
   const patchStyle = (partial: Partial<Style>) => {
     if (hasSel) {
       updateElements(Object.fromEntries(selected.map((e) => [e.id, { style: partial }])))
     }
-    useStore.setState((s) => ({ style: { ...s.style, ...partial } }))
+    // A note's colors and alignment are its own, not defaults for the next rectangle.
+    if (!allNotes) useStore.setState((s) => ({ style: { ...s.style, ...partial } }))
   }
 
   /** Relative step helper so mixed multi-selections step each element from its own value. */
@@ -373,13 +376,31 @@ export function Inspector() {
         {/* Style */}
         <Section title="Style">
           <div className="space-y-1">
-            <span className="text-[11px] text-muted">Stroke</span>
-            <ColorControl label="Stroke" value={styleOf('stroke')} onChange={(stroke) => patchStyle({ stroke })} />
+            <span className="text-[11px] text-muted">{allNotes ? 'Text color' : 'Stroke'}</span>
+            <ColorControl label={allNotes ? 'Text color' : 'Stroke'} allowNone={!allNotes} value={styleOf('stroke')} onChange={(stroke) => patchStyle({ stroke })} />
           </div>
           <div className="space-y-1">
             <span className="text-[11px] text-muted">Fill</span>
-            <ColorControl label="Fill" value={styleOf('fill')} onChange={(fill) => patchStyle({ fill })} />
+            {allNotes ? (
+              <div role="group" aria-label="Note color" className="flex items-center gap-1">
+                {noteFills.map(({ name, value }) => (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => patchStyle({ fill: value })}
+                    aria-label={`Fill: ${name}`}
+                    aria-pressed={styleOf('fill') === value}
+                    title={name[0].toUpperCase() + name.slice(1)}
+                    className={`h-[18px] w-[18px] rounded border shrink-0 ${styleOf('fill') === value ? 'border-accent ring-1 ring-accent' : 'border-line'}`}
+                    style={{ backgroundColor: value }}
+                  />
+                ))}
+              </div>
+            ) : (
+              <ColorControl label="Fill" value={styleOf('fill')} onChange={(fill) => patchStyle({ fill })} />
+            )}
           </div>
+          {!allNotes && (<>
           <FieldRow label="Width">
             <GestureSlider
               label="Stroke width"
@@ -402,6 +423,7 @@ export function Inspector() {
               ]}
             />
           </FieldRow>
+          </>)}
           <FieldRow label="Opacity">
             <GestureSlider
               label="Opacity"
@@ -413,7 +435,7 @@ export function Inspector() {
               onChange={(opacity) => patchStyle({ opacity })}
             />
           </FieldRow>
-          <FieldRow label="Radius">
+          {!allNotes && <FieldRow label="Radius">
             <GestureSlider
               label="Corner radius"
               min={0}
@@ -422,7 +444,7 @@ export function Inspector() {
               value={styleOf('radius')}
               onChange={(radius) => patchStyle({ radius })}
             />
-          </FieldRow>
+          </FieldRow>}
         </Section>
 
         {/* Typography */}
@@ -455,7 +477,7 @@ export function Inspector() {
                     ),
                   )
                 }
-                useStore.setState((s) => ({
+                if (!allNotes) useStore.setState((s) => ({
                   style: { ...s.style, fontSize: clamp(s.style.fontSize + delta) },
                 }))
               }}
@@ -593,7 +615,7 @@ export function Inspector() {
             </FieldRow>
           </Section>
         )}
-        {single && (single.type === 'rect' || single.type === 'ellipse' || single.type === 'diamond' || single.type === 'text') && (
+        {single && (single.type === 'rect' || single.type === 'ellipse' || single.type === 'diamond' || single.type === 'note' || single.type === 'text') && (
           <Section title="Content">
             <textarea
               rows={3}

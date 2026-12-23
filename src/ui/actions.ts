@@ -132,6 +132,8 @@ export interface ToolMeta {
   tool: Tool
   label: string
   keys: string[]
+  /** Less used: in the toolbar's "More tools" menu instead of the row. */
+  more?: boolean
 }
 
 export const TOOL_META: ToolMeta[] = [
@@ -144,9 +146,10 @@ export const TOOL_META: ToolMeta[] = [
   { tool: 'line', label: 'Line', keys: ['l', '6'] },
   { tool: 'draw', label: 'Draw', keys: ['p', '7'] },
   { tool: 'text', label: 'Text', keys: ['t', '8'] },
-  { tool: 'frame', label: 'Frame', keys: ['f'] },
+  { tool: 'note', label: 'Sticky note', keys: ['n'] },
+  { tool: 'frame', label: 'Frame', keys: ['f'], more: true },
   { tool: 'eraser', label: 'Eraser', keys: ['e', '0'] },
-  { tool: 'laser', label: 'Laser', keys: ['k'] },
+  { tool: 'laser', label: 'Laser', keys: ['k'], more: true },
 ]
 
 export function runCanvasAction(id: string): boolean {

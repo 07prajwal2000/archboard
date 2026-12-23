@@ -1,5 +1,16 @@
 # Reference
 
+## Sticky notes
+
+`N`, then click for a 180 x 140 note or drag one to size; typing starts at once. Use them for comments, open questions and decisions.
+`Enter` or a double-click edits. A note grows with its text, and arrows, groups and frames treat it like a rectangle.
+The inspector offers six paper colors, which look the same in both themes; `style.stroke` is only the text color.
+In files and agent tools it is `{ "type": "note", "text": "..." }`.
+
+## Toolbar
+
+Frame (`F`) and the laser pointer (`K`) are in the "More tools" menu after the eraser. While one of them is active, the button shows its icon.
+
 ## Saving
 
 - Canvases are stored in the browser (IndexedDB). An edit is written 2 s after the last change, at most 15 s after the first unsaved one,

@@ -1,4 +1,5 @@
 import { defaultStyle, newId } from '../core/store'
+import { noteStyle } from '../core/commands'
 import {
   FILE_VERSION,
   type ApiElement,
@@ -125,19 +126,19 @@ export function isAllowedDataUrl(dataUrl: string): boolean {
   return ALLOWED_IMAGE_MIMES.has(match[1].toLowerCase())
 }
 
-function parseStyle(v: unknown): Style {
+function parseStyle(v: unknown, defaults: Style = defaultStyle): Style {
   const raw = isRecord(v) ? v : {}
-  const dash = typeof raw.dash === 'string' && DASHES.has(raw.dash as Style['dash']) ? (raw.dash as Style['dash']) : defaultStyle.dash
-  const font = typeof raw.font === 'string' && FONTS.has(raw.font as Style['font']) ? (raw.font as Style['font']) : defaultStyle.font
-  const align = typeof raw.align === 'string' && ALIGNS.has(raw.align as Style['align']) ? (raw.align as Style['align']) : defaultStyle.align
+  const dash = typeof raw.dash === 'string' && DASHES.has(raw.dash as Style['dash']) ? (raw.dash as Style['dash']) : defaults.dash
+  const font = typeof raw.font === 'string' && FONTS.has(raw.font as Style['font']) ? (raw.font as Style['font']) : defaults.font
+  const align = typeof raw.align === 'string' && ALIGNS.has(raw.align as Style['align']) ? (raw.align as Style['align']) : defaults.align
   return {
-    stroke: safeColor(raw.stroke, defaultStyle.stroke),
-    fill: safeColor(raw.fill, defaultStyle.fill),
-    strokeWidth: clamp(fin(raw.strokeWidth, defaultStyle.strokeWidth), 0, 32),
+    stroke: safeColor(raw.stroke, defaults.stroke),
+    fill: safeColor(raw.fill, defaults.fill),
+    strokeWidth: clamp(fin(raw.strokeWidth, defaults.strokeWidth), 0, 32),
     dash,
-    opacity: clamp(fin(raw.opacity, defaultStyle.opacity), 0, 1),
-    radius: clamp(fin(raw.radius, defaultStyle.radius), 0, 512),
-    fontSize: clamp(fin(raw.fontSize, defaultStyle.fontSize), 6, 256),
+    opacity: clamp(fin(raw.opacity, defaults.opacity), 0, 1),
+    radius: clamp(fin(raw.radius, defaults.radius), 0, 512),
+    fontSize: clamp(fin(raw.fontSize, defaults.fontSize), 6, 256),
     font,
     align,
   }
@@ -234,7 +235,7 @@ function parseElement(raw: unknown, usedIds: Set<string>, files: Record<string, 
     y: fin(raw.y, 0),
     w: Math.max(0, fin(raw.w, 0)),
     h: Math.max(0, fin(raw.h, 0)),
-    style: parseStyle(raw.style),
+    style: parseStyle(raw.style, raw.type === 'note' ? noteStyle : defaultStyle),
     angle: fin(raw.angle, 0),
     groupIds: Array.isArray(raw.groupIds)
       ? raw.groupIds.map(safeId).filter(Boolean).slice(0, 32)
@@ -246,7 +247,8 @@ function parseElement(raw: unknown, usedIds: Set<string>, files: Record<string, 
   switch (raw.type) {
     case 'rect':
     case 'ellipse':
-    case 'diamond': {
+    case 'diamond':
+    case 'note': {
       const el: ShapeElement = { ...base, type: raw.type, text: str(raw.text, '') }
       return el
     }

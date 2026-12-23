@@ -11,10 +11,18 @@ type Input<T extends ElementType> = { type: T } & Partial<Omit<Of<T>, 'type' | '
 export type ElementInput = { [T in ElementType]: Input<T> }[ElementType]
 export type ElementPatch = Record<string, unknown> & { style?: Partial<Style> }
 
+/** Sticky note paper colors, as tokens that are the same in both themes. */
+export const noteFills = ['yellow', 'orange', 'pink', 'purple', 'blue', 'green'].map((name) => ({ name, value: `var(--color-note-${name})` }))
+/** What a new note starts with, whatever the remembered style says. `stroke` is its text color; 'auto' is the dark note ink. */
+export const noteStyle: Style = { ...defaultStyle, fill: noteFills[0].value, radius: 2, align: 'left' }
+const styleFor = (type: ElementType): Partial<Style> =>
+  type === 'note' ? { fill: noteStyle.fill, stroke: noteStyle.stroke, align: noteStyle.align, fontSize: noteStyle.fontSize, radius: noteStyle.radius } : {}
+
 const blank: { [T in ElementType]: () => Partial<Of<T>> } = {
   rect: () => ({ w: 160, h: 80, text: '' } as Partial<Of<'rect'>>),
   ellipse: () => ({ w: 140, h: 90, text: '' } as Partial<Of<'ellipse'>>),
   diamond: () => ({ w: 140, h: 100, text: '' } as Partial<Of<'diamond'>>),
+  note: () => ({ w: 180, h: 140, text: '' } as Partial<Of<'note'>>),
   text: () => ({ w: 100, h: 20, text: '', autoWidth: true }),
   draw: () => ({ w: 0, h: 0, points: [], pressures: [] }),
   image: () => ({ w: 200, h: 200, fileId: '' }),
@@ -32,7 +40,7 @@ export const byId = (id: string) => elements().find((e) => e.id === id)
 
 /** Fills defaults without touching the document. */
 export function makeElement(input: ElementInput): Element {
-  const style = { ...defaultStyle, ...useStore.getState().style, ...input.style }
+  const style = { ...defaultStyle, ...useStore.getState().style, ...styleFor(input.type), ...input.style }
   return {
     id: newId(), x: 0, y: 0, angle: 0, groupIds: [], locked: false, frameId: null,
     ...blank[input.type](), ...input, style,
@@ -138,7 +146,7 @@ export function ungroupElements(ids: string[]) {
 export function insertAt(inputs: ElementInput[], center: { x: number; y: number }): string[] {
   const made = inputs.map((input) => {
     const e = makeElement(input)
-    return { ...e, style: { ...defaultStyle, ...input.style } }
+    return { ...e, style: { ...defaultStyle, ...styleFor(input.type), ...input.style } }
   })
   if (!made.length) return []
   const boxes = made.filter((e) => e.w || e.h)
