@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { canvasActions } from '../canvas'
 import { useStore } from '../core/store'
-import { closeContextMenu, openPalette, useUiStore } from './actions'
+import { addSelectionToChat, closeContextMenu, openPalette, useUiStore } from './actions'
 import { formatKey } from './keys'
 import { ImageFormatSubmenu } from './MenuSubmenu'
 import { positionPopoverAt } from './popover'
@@ -92,6 +92,7 @@ export function ContextMenu() {
         ...fromCanvas('arrange.ungroup'),
         ...fromCanvas('arrange.lock', { label: allLocked ? 'Unlock' : 'Lock' }),
         ...fromCanvas('view.zoomSelection', { separatorBefore: true }),
+        { id: 'ai', label: 'Add to AI chat', separatorBefore: true, run: addSelectionToChat },
       ]
     : [
         { id: 'insert', label: 'Insert component…', keys: '/', separatorBefore: true, run: () => openPalette('insert') },

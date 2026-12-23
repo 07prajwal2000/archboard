@@ -13,7 +13,8 @@ The diagram above is [`examples/coding-agent-platform.archboard.json`](examples/
 
 ## What you can design
 
-**Architecture**, with built-in components and the official AWS, Azure and Google Cloud icons.
+**Architecture**, with built-in components and the official AWS, Azure and Google Cloud icons. Networks too: VPCs, public and
+private subnets, NAT and internet gateways.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/cloud-icons-dark.png">
@@ -34,12 +35,31 @@ The diagram above is [`examples/coding-agent-platform.archboard.json`](examples/
   <img src="docs/images/rest-api-light.png" alt="API block listing the endpoints of a shop API"  width="520">
 </picture>
 
-**Also** frontend wireframes, and AI agent, RAG and harness designs. Templates give you a starting point, and there are more
+**Also** frontend wireframes, AI agent, RAG and harness designs, and sticky notes for open questions and decisions. Templates give you a starting point, and there are more
 examples: [e-commerce schema and API](examples/ecommerce-schema-api.archboard.json), [RAG pipeline](examples/rag-pipeline.archboard.json).
+
+## Discuss it with an AI
+
+The AI chat is optional and uses your own model: Claude, OpenAI, Gemini, OpenRouter, any OpenAI- or Claude-compatible API, or a local
+model through Ollama or LM Studio.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ai-chat-dark.png">
+  <img src="docs/images/ai-chat-light.png" alt="AI chat beside a URL shortener diagram it drew, naming the biggest weakness of the design">
+</picture>
+
+- **Draw, question or critique** a whole design, or select objects and right-click, **Add to AI chat**.
+- **You approve every change** before it touches the canvas, unless you switch to **Auto**.
+- **Recipes** for common work: design review, interview practice, capacity, failure modes, schemas, APIs, networks and more. Type `/` to pick one.
+- **Private.** Requests go straight from your browser to the provider you connect. Your key stays in this browser, unencrypted, and never
+  enters a canvas file, export or link.
+
+To start, press `Ctrl+I` (`Cmd+I` on macOS), choose a provider, paste a key and add a model. Prompt caching is on by default where the provider supports it.
+Details: [docs/reference.md](docs/reference.md#ai-chat).
 
 ## Why it is different
 
-- **Local first.** No account, no server. It installs as an app and works offline.
+- **Local first.** No account, no server. It installs as an app and works offline (the AI chat needs its provider).
 - **Real files.** In Chrome and Edge, open a file or a folder and save back to disk, so diagrams live in your repository.
 - **SQL and OpenAPI both ways.** Import what you have, export what you drew.
 - **Structured blocks, not just boxes.** Tables have columns, APIs have endpoints, components have fields, arrows attach to rows.
@@ -62,7 +82,7 @@ examples: [e-commerce schema and API](examples/ecommerce-schema-api.archboard.js
 | `A` / `L` | Arrow / line | `Mod+Z` / `Mod+D` | Undo / duplicate |
 | `P` / `T` / `F` | Draw / text / frame | `Mod+G` | Group |
 | `E` / `K` | Eraser / laser pointer | `Shift+1` | Zoom to fit |
-| `Mod+O` / `Mod+S` | Open / save file | `Mod+B` | Toggle library |
+| `Mod+O` / `Mod+S` | Open / save file | `Mod+B` / `Mod+I` | Toggle library / AI chat |
 
 ## Open a diagram from a repository
 
@@ -76,7 +96,7 @@ It works for any CORS-enabled HTTPS URL; GitHub `blob` links are converted for y
 
 ## Agent tools
 
-Tools to read and edit the canvas (add, connect, lay out, undo, SQL and OpenAPI, cloud icons) are available on `window.archboard`:
+For agents outside the app: tools to read and edit the canvas (add, connect, lay out, undo, SQL and OpenAPI, cloud icons) are available on `window.archboard`:
 
 ```js
 const { ids: [api] } = archboard.call('insert_catalog_item', { id: 'compute.service', x: 0, y: 0 })
@@ -96,7 +116,7 @@ bun run test
 bun run build
 ```
 
-How saving, files and URLs work: [docs/reference.md](docs/reference.md).
+How saving, files, URLs, updates and the AI chat work: [docs/reference.md](docs/reference.md).
 
 ## Cloud icon notice
 

@@ -59,6 +59,23 @@ The installed app registers as a handler for `.archb` and `.json`. Operating sys
 PNG and JPG (1x, 2x, 3x) and SVG, of the selection or the whole canvas. Browsers cannot put JPG on the clipboard, so copying as JPG
 downloads it. SQL (`CREATE TABLE`, Postgres first) and OpenAPI 3.x JSON are imported and exported. Images above 4096 px are scaled down on import.
 
+## AI chat
+
+Optional, in the right panel's second tab (`Mod+I`). It talks to a provider you connect: Claude, OpenAI, Gemini, OpenRouter,
+or any OpenAI- or Claude-compatible endpoint (presets for DeepSeek, Groq, Ollama and LM Studio). Requests go straight from your
+browser to that provider; nothing is sent until you connect one.
+
+- **Keys** are stored unencrypted in this browser (IndexedDB), apart from canvases. They never enter a canvas file, export, link or chat record.
+- **Context window** is set per connector (default 256000 tokens). The line under the model shows how much the last request filled; near the limit the oldest turns are left out of requests, and stay in the chat.
+- **What is sent**: your messages, a short summary of the canvas with each one, and whatever the model reads with its tools.
+- **Editing**: in **Ask** mode every change waits for your approval; **Auto** applies them. "Undo changes" takes back the last turn
+  while nothing else has been edited. The mode is kept with each canvas's chat, and a new canvas or newly opened file starts in Ask.
+- **Chats** are kept per canvas in this browser, not in the file, and are deleted with the canvas. A canvas can have several: the panel's top row names the open one and has the history list, new chat and settings. The model and Ask/Auto sit under the message box.
+- **Recipes** are the markdown files in [`src/ai/recipes`](../src/ai/recipes), loaded on demand or picked by typing `/`.
+- **Local models**: only `http://localhost` and `http://127.0.0.1` can be reached without HTTPS. Ollama has to allow this site:
+  start it with `OLLAMA_ORIGINS` set to the site's origin.
+- The panel is downloaded when first opened and is not part of the offline cache.
+
 ## Cloud icons
 
 The official, unmodified AWS, Azure and Google Cloud SVG packs are in `public/clouds/`, loaded on demand and cached for offline use.

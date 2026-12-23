@@ -14,13 +14,23 @@
     "icons": "bun scripts/cloud-icons.ts"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.127",
+    "@ai-sdk/google": "^4.0.148",
+    "@ai-sdk/openai": "^4.0.143",
+    "@ai-sdk/openai-compatible": "^3.0.111",
+    "@ai-sdk/react": "^4.0.214",
     "@dagrejs/dagre": "^3.1.5",
+    "@openrouter/ai-sdk-provider": "^3.1.0",
+    "ai": "^7.1.18",
     "idb-keyval": "^6.3.0",
     "lucide-react": "^1.94.0",
     "perfect-freehand": "^1.2.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
     "simple-icons": "^16.41.0",
+    "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

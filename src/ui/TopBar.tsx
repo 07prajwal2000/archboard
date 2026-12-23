@@ -9,6 +9,7 @@ import {
   FolderOpen,
   Keyboard,
   Loader2,
+  MessageSquare,
   Moon,
   PanelLeft,
   PanelRight,
@@ -31,7 +32,7 @@ import {
   type FileLinkState,
   type SaveState,
 } from '../io'
-import { announce, openPalette, useUiStore } from './actions'
+import { announce, openPalette, toggleRightTab, useUiStore } from './actions'
 import { formatKey } from './keys'
 import { ImageFormatSubmenu } from './MenuSubmenu'
 import { showAnchoredPopover } from './popover'
@@ -53,6 +54,7 @@ export function TopBar() {
   const canRedo = useStore((s) => s.future.length > 0)
   const leftOpen = useUiStore((s) => s.leftOpen)
   const rightOpen = useUiStore((s) => s.rightOpen)
+  const rightTab = useUiStore((s) => s.rightTab)
   const saveState = useSaveState()
   const saveError = useSaveError()
   const fileLink = useFileLink()
@@ -398,18 +400,27 @@ export function TopBar() {
 
         <div className="h-4 w-px bg-line mx-0.5 hidden sm:block" aria-hidden="true" />
 
-        <button
-          type="button"
-          onClick={() => useUiStore.setState((s) => ({ rightOpen: !s.rightOpen }))}
-          aria-label="Toggle inspector panel"
-          aria-pressed={rightOpen}
-          title={`Inspector (${formatKey('mod+shift+b')})`}
-          className={`h-7 w-7 flex items-center justify-center rounded border transition-colors ${
-            rightOpen ? 'bg-accent-soft text-accent border-line' : 'border-transparent text-muted hover:text-ink hover:bg-raised'
-          }`}
-        >
-          <PanelRight className="w-4 h-4" />
-        </button>
+        {(
+          [
+            ['chat', 'Toggle AI chat', `AI chat (${formatKey('mod+i')})`, MessageSquare],
+            ['inspector', 'Toggle inspector panel', `Inspector (${formatKey('mod+shift+b')})`, PanelRight],
+          ] as const
+        ).map(([tab, label, title, Glyph]) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => toggleRightTab(tab)}
+            aria-label={label}
+            aria-pressed={rightOpen && rightTab === tab}
+            title={title}
+            // On phones the chat button is enough: the panel it opens has both tabs.
+            className={`h-7 w-7 shrink-0 flex items-center justify-center rounded border transition-colors ${tab === 'inspector' ? 'max-sm:hidden' : ''} ${
+              rightOpen && rightTab === tab ? 'bg-accent-soft text-accent border-line' : 'border-transparent text-muted hover:text-ink hover:bg-raised'
+            }`}
+          >
+            <Glyph className="w-4 h-4" />
+          </button>
+        ))}
       </div>
     </header>
   )

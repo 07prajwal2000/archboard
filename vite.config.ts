@@ -1,7 +1,32 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+/** Files only the AI panel needs. It is optional and needs a network, so they stay out of the precache. */
+const aiFiles = new Set<string>()
+const findAiFiles: Plugin = {
+  name: 'find-ai-files',
+  generateBundle(_, bundle) {
+    const chunks = Object.values(bundle).flatMap((c) => (c.type === 'chunk' ? [c] : []))
+    const isPanel = (file: string) => chunks.some((c) => c.fileName === file && /src[\\/]ai[\\/]panel[\\/]Panel\.tsx$/.test(c.facadeModuleId ?? ''))
+    const seen = new Set<string>(), css = new Set<string>()
+    const visit = (file: string) => {
+      const c = chunks.find((x) => x.fileName === file)
+      if (!c || seen.has(file)) return
+      seen.add(file)
+      for (const next of [...c.imports, ...c.dynamicImports]) if (!isPanel(next)) visit(next)
+      c.viteMetadata?.importedCss.forEach((f) => css.add(f))
+    }
+    for (const c of chunks) if (c.isEntry) visit(c.fileName)
+    aiFiles.clear()
+    for (const c of chunks) {
+      if (seen.has(c.fileName)) continue
+      aiFiles.add(c.fileName)
+      c.viteMetadata?.importedCss.forEach((f) => !css.has(f) && aiFiles.add(f))
+    }
+  },
+}
 
 // Relative base: the same build works at a domain root and under /<repo>/ on GitHub Pages.
 export default defineConfig({
@@ -9,6 +34,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    findAiFiles,
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'script',
@@ -44,6 +70,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,wasm}'],
         globIgnores: ['clouds/*.json'],
+        manifestTransforms: [(entries) => ({ manifest: entries.filter((e) => !aiFiles.has(e.url)), warnings: [] })],
         cleanupOutdatedCaches: true,
         // In the worker itself: pages already open run old code that cannot send SKIP_WAITING.
         skipWaiting: true,

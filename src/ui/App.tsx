@@ -8,12 +8,12 @@ import { CommandPalette } from './CommandPalette'
 import { ConflictDialog } from './ConflictDialog'
 import { ContextMenu } from './ContextMenu'
 import { EmptyState } from './EmptyState'
-import { Inspector } from './Inspector'
 import { InterchangeDialog } from './InterchangeDialog'
 import { useKeyHandler } from './keys'
 import { LibraryPanel } from './LibraryPanel'
 import { OpenUrlDialog } from './OpenUrlDialog'
 import { clampPanelWidth } from './panelLayout'
+import { RightPanel } from './RightPanel'
 import { ShortcutsDialog } from './ShortcutsDialog'
 import { useThemeSync } from './theme'
 import { ToolBar } from './ToolBar'
@@ -145,7 +145,7 @@ export function App() {
           )}
         </main>
 
-        <Inspector />
+        <RightPanel />
       </div>
 
       <CommandPalette />

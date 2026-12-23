@@ -12,6 +12,8 @@ export interface View {
   cursor: string
   guides: Guide[]
   marquee: Box | null
+  /** Elements something outside the canvas points at, such as a chat chip under the pointer. */
+  highlight: readonly string[]
   /** Element an arrow end would attach to, or a frame that would adopt what is dragged. */
   target: { id: string; at?: Point } | null
   erasing: ReadonlySet<string>
@@ -23,9 +25,10 @@ export interface View {
 const none: ReadonlySet<string> = new Set()
 export const useView = create<View>()(() => ({
   left: 0, top: 0, w: typeof window === 'undefined' ? 1200 : window.innerWidth, h: typeof window === 'undefined' ? 800 : window.innerHeight,
-  cursor: 'default', guides: [], marquee: null, target: null, erasing: none, entered: null, busy: false,
+  cursor: 'default', guides: [], marquee: null, highlight: [], target: null, erasing: none, entered: null, busy: false,
 }))
 export const setView = useView.setState
+export const setHighlight = (ids: readonly string[]) => setView({ highlight: ids })
 export const clearTransient = () => setView({ guides: [], marquee: null, target: null, erasing: none, busy: false })
 
 export const viewport = () => useStore.getState().doc.viewport

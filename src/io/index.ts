@@ -1,6 +1,6 @@
 import type { Action } from '../core/contracts'
 import { useStore } from '../core/store'
-import { agentTools, callAgentTool, initAgent, type AgentTool } from './agent'
+import { agentTools, callAgentTool, initAgent, summarizeElement, validateArgs, type AgentTool, type JsonSchema } from './agent'
 import { copyAs, exportAs, type ImageFormat, type ImageScale } from './export'
 import {
   decodeBinary,
@@ -25,6 +25,7 @@ import {
   type RecentFolderEntry,
 } from './fs'
 import { readImage } from './images'
+import { docKey, kv } from './meta'
 import {
   boot,
   openLastCanvas,
@@ -70,6 +71,7 @@ import { convertGithubUrl, fetchDocFromUrl } from './url'
 
 export type {
   AgentTool,
+  JsonSchema,
   ConflictResolution,
   DocMeta,
   FileFormat,
@@ -89,6 +91,10 @@ export {
   openLastCanvas,
   goHome,
   callAgentTool,
+  summarizeElement,
+  validateArgs,
+  kv,
+  docKey,
   checkDiskForChanges,
   convertGithubUrl,
   copyAs,

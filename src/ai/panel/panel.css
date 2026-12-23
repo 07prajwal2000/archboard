@@ -1,0 +1,16 @@
+.ai-md { overflow-wrap: anywhere; line-height: 1.5; }
+.ai-md > * + * { margin-top: 0.5rem; }
+.ai-md h1, .ai-md h2, .ai-md h3, .ai-md h4 { font-weight: 600; font-size: 1em; }
+.ai-md ul { list-style: disc; padding-left: 1.2rem; }
+.ai-md ol { list-style: decimal; padding-left: 1.4rem; }
+.ai-md li + li { margin-top: 0.15rem; }
+.ai-md a { color: var(--color-accent); text-decoration: underline; }
+.ai-md code { font-family: var(--font-mono); font-size: 0.92em; background: var(--color-raised); border-radius: 3px; padding: 0 0.25em; }
+.ai-md pre { background: var(--color-raised); border: 1px solid var(--color-line); border-radius: 6px; padding: 0.5rem; overflow-x: auto; }
+.ai-md pre code { background: none; padding: 0; overflow-wrap: normal; }
+.ai-md blockquote { border-left: 2px solid var(--color-line); padding-left: 0.6rem; color: var(--color-muted); }
+.ai-md hr { border-color: var(--color-line); }
+.ai-md-table { overflow-x: auto; }
+.ai-md table { border-collapse: collapse; font-size: 0.93em; }
+.ai-md th, .ai-md td { border: 1px solid var(--color-line); padding: 0.2rem 0.4rem; text-align: left; vertical-align: top; overflow-wrap: normal; min-width: 4.5rem; }
+.ai-md th { background: var(--color-raised); font-weight: 600; }

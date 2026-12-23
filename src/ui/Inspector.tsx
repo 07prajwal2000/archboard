@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -24,7 +24,6 @@ import {
   Trash2,
   Ungroup,
   Unlock,
-  X,
 } from 'lucide-react'
 import { boundsOf } from '../canvas'
 import { setNodeAlign } from '../shapes'
@@ -44,7 +43,6 @@ import type {
 import { duplicateSelection, runCanvasAction, toggleLockSelection, useUiStore } from './actions'
 import { IconPicker } from './IconPicker'
 import { ColorControl, FieldRow, GestureSlider, PropsEditor, ScrubInput, Section, SegmentedControl, sharedValue } from './InspectorControls'
-import { ResizeHandle } from './ResizeHandle'
 
 const ARROW_HEADS: { value: ArrowHead; label: string }[] = [
   { value: 'none', label: 'None' },
@@ -62,22 +60,16 @@ const HTTP_METHODS: HttpMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'WS
 
 const tenth = (n: number) => Math.round(n * 10) / 10
 
+/** The Inspector tab of the right panel. */
 export function Inspector() {
-  const open = useUiStore((s) => s.rightOpen)
-  const rightWidth = useUiStore((s) => s.rightWidth)
-  const leftOpen = useUiStore((s) => s.leftOpen)
-  const leftWidth = useUiStore((s) => s.leftWidth)
   const docElements = useStore((s) => s.doc.elements)
   const selectionIds = useStore((s) => s.selection)
   const defaultStyle = useStore((s) => s.style)
-  const panelRef = useRef<HTMLElement>(null)
 
   const selected = useMemo(() => {
     const idSet = new Set(selectionIds)
     return docElements.filter((e) => idSet.has(e.id))
   }, [docElements, selectionIds])
-
-  if (!open) return null
 
   const hasSel = selected.length > 0
   const single = selected.length === 1 ? selected[0] : null
@@ -140,20 +132,7 @@ export function Inspector() {
       : `${selected.length} selected`
 
   return (
-    <aside
-      ref={panelRef}
-      aria-label="Inspector"
-      style={{ width: `${rightWidth}px` }}
-      className="relative shrink-0 h-full bg-panel border-l border-line flex flex-col z-10 max-md:!w-[min(300px,88vw)] max-md:absolute max-md:right-0 max-md:top-0 max-md:bottom-0 max-md:z-30"
-    >
-      <ResizeHandle
-        side="right"
-        width={rightWidth}
-        otherOpenWidth={leftOpen ? leftWidth : 0}
-        panelRef={panelRef}
-        onCommit={(next) => useUiStore.setState({ rightWidth: next })}
-        label="Resize inspector panel"
-      />
+    <>
       <div className="h-9 px-3 border-b border-line flex items-center justify-between shrink-0">
         <span className="text-[11px] font-semibold tracking-wide text-ink uppercase">{headerTitle}</span>
         <div className="flex items-center gap-0.5">
@@ -189,14 +168,6 @@ export function Inspector() {
               </button>
             </>
           )}
-          <button
-            type="button"
-            onClick={() => useUiStore.setState({ rightOpen: false })}
-            aria-label="Close inspector panel"
-            className="h-6 w-6 flex items-center justify-center rounded text-muted hover:text-ink hover:bg-raised"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
         </div>
       </div>
 
@@ -654,7 +625,7 @@ export function Inspector() {
           </Section>
         )}
       </div>
-    </aside>
+    </>
   )
 }
 

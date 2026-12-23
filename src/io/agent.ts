@@ -130,7 +130,7 @@ function withUndo<T>(fn: () => T): T {
   }
 }
 
-function summarizeElement(e: Element): Record<string, unknown> {
+export function summarizeElement(e: Element): Record<string, unknown> {
   const base: Record<string, unknown> = { id: e.id, type: e.type, x: e.x, y: e.y, w: e.w, h: e.h }
   if (e.frameId) base.frameId = e.frameId
   if (e.locked) base.locked = true

@@ -276,6 +276,7 @@ function Overlay() {
   const v = useStore((s) => s.doc.viewport), elements = useStore((s) => s.doc.elements)
   const selection = useStore((s) => s.selection), editing = useStore((s) => s.editing)
   const guides = useView((s) => s.guides), marquee = useView((s) => s.marquee), target = useView((s) => s.target), busy = useView((s) => s.busy)
+  const highlight = useView((s) => s.highlight)
   const index = indexOf(elements), routes = layoutLines(elements)
   const at = (p: Point) => toScreen(p, v), list = (pts: Point[]) => pts.map((p) => at(p).map((n) => n.toFixed(1)).join()).join(' ')
   const seen = visibleBox(v)
@@ -289,6 +290,12 @@ function Overlay() {
         if (!e || !overlaps(seen, boundsOne(e, routes))) return null
         if (isLine(e)) return selection.length > 1 && <polyline key={id} points={list(routeOf(e, routes).poly)} {...accent} strokeOpacity={0.6} />
         return selection.length > 1 && <polygon key={id} points={list(corners(fit(e), e.angle))} {...accent} strokeOpacity={0.6} />
+      })}
+      {highlight.map((id) => {
+        const e = index.get(id)
+        if (!e) return null
+        if (isLine(e)) return <polyline key={id} points={list(routeOf(e, routes).poly)} {...accent} strokeWidth={4} strokeOpacity={0.6} />
+        return <polygon key={id} points={list(corners(grow(fit(e), 4 / v.zoom), e.angle))} stroke="var(--color-accent)" strokeWidth={2} fill="var(--color-accent)" fillOpacity={0.1} />
       })}
       {!editing && <Handles v={v} busy={busy} accent={accent} knob={knob} at={at} list={list} />}
       {into && <polygon points={list(outline(into))} {...accent} strokeWidth={2} strokeLinejoin="round" />}

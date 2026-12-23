@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { addToChat, askToType } from '../ai'
 import { canvasActions } from '../canvas'
 import type { Action } from '../core/contracts'
 import { useStore } from '../core/store'
@@ -9,6 +10,7 @@ import { toggleTheme } from './theme'
 
 export type LibraryTab = 'components' | 'icons' | 'templates' | 'files'
 export type PaletteMode = 'all' | 'insert'
+export type RightTab = 'inspector' | 'chat'
 export type InterchangeMode = 'import-sql' | 'import-openapi' | 'export-sql' | 'export-openapi'
 
 export interface ContextMenuState {
@@ -20,6 +22,7 @@ export interface ContextMenuState {
 export interface UiState {
   leftOpen: boolean
   rightOpen: boolean
+  rightTab: RightTab
   leftWidth: number
   rightWidth: number
   libraryTab: LibraryTab
@@ -36,10 +39,19 @@ export interface UiState {
 }
 
 const initialLayout = loadPanelLayout()
+const RIGHT_TAB = 'archboard-right-tab'
+const storedTab = (): RightTab => {
+  try {
+    return localStorage.getItem(RIGHT_TAB) === 'chat' ? 'chat' : 'inspector'
+  } catch {
+    return 'inspector'
+  }
+}
 
 export const useUiStore = create<UiState>()(() => ({
   leftOpen: initialLayout.leftOpen,
   rightOpen: initialLayout.rightOpen,
+  rightTab: storedTab(),
   leftWidth: initialLayout.leftWidth,
   rightWidth: initialLayout.rightWidth,
   libraryTab: 'components',
@@ -78,6 +90,33 @@ if (typeof window !== 'undefined') {
       savePanelLayout(prev)
     }
   })
+}
+
+/** Shows a tab of the right panel and remembers it. */
+export function openRightTab(rightTab: RightTab) {
+  try {
+    localStorage.setItem(RIGHT_TAB, rightTab)
+  } catch {
+    // Blocked storage: the choice lasts as long as the page.
+  }
+  useUiStore.setState({ rightOpen: true, rightTab })
+}
+
+/** Opens the panel on a tab, or closes it when that tab is already showing. */
+export function toggleRightTab(tab: RightTab) {
+  const { rightOpen, rightTab } = useUiStore.getState()
+  if (rightOpen && rightTab === tab) {
+    useUiStore.setState({ rightOpen: false })
+    return
+  }
+  openRightTab(tab)
+  if (tab === 'chat') askToType()
+}
+
+export function addSelectionToChat() {
+  addToChat(useStore.getState().selection)
+  openRightTab('chat')
+  askToType()
 }
 
 let statusTimer: ReturnType<typeof setTimeout> | null = null
@@ -214,7 +253,21 @@ export const uiActions: Action[] = [
     label: 'Toggle inspector panel',
     group: 'View',
     keys: ['mod+shift+b'],
-    run: () => useUiStore.setState((s) => ({ rightOpen: !s.rightOpen })),
+    run: () => toggleRightTab('inspector'),
+  },
+  {
+    id: 'ui.view.chat',
+    label: 'Toggle AI chat',
+    group: 'View',
+    keys: ['mod+i'],
+    run: () => toggleRightTab('chat'),
+  },
+  {
+    id: 'ui.ai.add',
+    label: 'Add to AI chat',
+    group: 'Edit',
+    enabled: () => useStore.getState().selection.length > 0,
+    run: addSelectionToChat,
   },
   {
     id: 'ui.view.theme',

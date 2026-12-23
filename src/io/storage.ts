@@ -1023,7 +1023,8 @@ export async function deleteDoc(id: string): Promise<void> {
   }
   try {
     await Promise.all(writes)
-    await removeDoc(id, [HANDLE_PREFIX + id])
+    // `chat:` is the AI chat of this canvas (src/ai).
+    await removeDoc(id, [HANDLE_PREFIX + id, `chat:${id}`])
     const list = await readMetaList()
     await writeMetaList(list.filter((m) => m.id !== id))
     const sources = await readSources()
