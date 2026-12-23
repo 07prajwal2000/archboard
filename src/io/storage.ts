@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import { addElements } from '../core/commands'
 import { addFile, beginGesture, cancelGesture, change, commitGesture, emptyDoc, loadDoc, newId, useStore } from '../core/store'
 import type { Doc } from '../core/types'
+import { fitViewport } from '../canvas'
 import { initAgent } from './agent'
 import { createSaver } from './autosave'
 import { kv, lastOpenedId, listRecent, META_LAST_KEY, META_LIST_KEY, type DocMeta } from './meta'
@@ -753,7 +754,7 @@ async function handleSyncMessage(msg: SyncMessage) {
       activeLink = { ...activeLink, lastModified: msg.lastModified, size: msg.size, diskUpdatedAt: msg.updatedAt }
       const fresh = await readDoc(msg.docId)
       if (fresh) {
-        show(fresh)
+        show({ ...fresh, viewport: useStore.getState().doc.viewport })
         setLinkState({ status: 'linked', error: null, diskModified: null, unsaved: false })
       }
     } else {
@@ -773,7 +774,7 @@ async function handleSyncMessage(msg: SyncMessage) {
     if (!dirtyContent) {
       const fresh = await readDoc(msg.docId)
       if (!fresh) return
-      show(fresh)
+      show({ ...fresh, viewport: useStore.getState().doc.viewport })
       setSaveStatus('saved', null)
       return
     }
@@ -1058,7 +1059,7 @@ export async function openFromUrl(rawUrl: string, replaceHistory = false): Promi
 
   const { doc } = await fetchDocFromUrl(sourceUrl)
   const now = Date.now()
-  const localDoc: Doc = { ...doc, id: newId(), createdAt: now, updatedAt: now }
+  const localDoc: Doc = { ...doc, id: newId(), createdAt: now, updatedAt: now, viewport: fitViewport(doc.elements) }
   show(localDoc)
   resetLinkState()
   syncUrlDocId(localDoc.id, replaceHistory)
@@ -1139,7 +1140,7 @@ export async function openFileHandle(handle: FileHandleLike): Promise<void> {
 
   await flushSave()
   const now = Date.now()
-  const localDoc: Doc = { ...parsed, id: newId(), updatedAt: now }
+  const localDoc: Doc = { ...parsed, id: newId(), updatedAt: now, viewport: fitViewport(parsed.elements) }
   const savedRecord: FileLinkRecord = { ...record, diskUpdatedAt: localDoc.updatedAt }
   show(localDoc)
   activeLink = savedRecord
@@ -1196,7 +1197,7 @@ export async function openFiles(files: File[], at?: { x: number; y: number }): P
         const bytes = new Uint8Array(await file.arrayBuffer())
         const parsed = await parseFileBytes(bytes)
         const now = Date.now()
-        await createDoc({ ...parsed, id: newId(), updatedAt: now })
+        await createDoc({ ...parsed, id: newId(), updatedAt: now, viewport: fitViewport(parsed.elements) })
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : `Failed to open ${file.name}`

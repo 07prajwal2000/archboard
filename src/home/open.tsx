@@ -1,7 +1,7 @@
 /** Everything that needs the editor's code. Loaded on demand; importing it starts nothing. */
 import { flushSync } from 'react-dom'
 import type { Root } from 'react-dom/client'
-import { canvasApi } from '../canvas'
+import { canvasApi, fitViewport } from '../canvas'
 import { insertAt } from '../core/commands'
 import { emptyDoc, setSelection } from '../core/store'
 import type { Doc } from '../core/types'
@@ -26,9 +26,8 @@ export async function openEditor(root: Root, start?: Start) {
     const { default: doc } = await import('../../examples/coding-agent-platform.archboard.json')
     // A copy: opening it twice must not lead back to the first one's changes.
     const { id, createdAt, updatedAt } = emptyDoc()
-    await createDoc({ ...(doc as unknown as Doc), id, createdAt, updatedAt })
-    await boot()
-    canvasApi.zoomToFit()
+    const { elements } = doc as unknown as Doc
+    await createDoc({ ...(doc as unknown as Doc), id, createdAt, updatedAt, viewport: fitViewport(elements) })
   } else if (start && 'template' in start) {
     const template = templates.find((t) => t.id === start.template)
     await createDoc(emptyDoc(template?.label))

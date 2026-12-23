@@ -2,7 +2,7 @@
 import { create } from 'zustand'
 import type { CanvasApi } from '../core/contracts'
 import { setViewport, useStore } from '../core/store'
-import type { Box, Point, Viewport } from '../core/types'
+import type { Box, Element, Point, Viewport } from '../core/types'
 import { clamp, type Guide } from './geometry'
 import { boundsOf } from './scene'
 
@@ -52,12 +52,20 @@ export function zoomCentered(zoom: number) {
   const { w, h } = useView.getState()
   zoomAt(w / 2, h / 2, zoom)
 }
-export function showBox(b: Box, maxZoom: number) {
-  const { w, h } = useView.getState()
+/** The viewport that shows a box clear of the toolbar above and the zoom control below. */
+export function fitBox(b: Box, maxZoom: number): Viewport {
+  const { w, h, top } = useView.getState()
   const margin = Math.min(80, w / 8, h / 8)
-  const zoom = clamp(Math.min((w - margin * 2) / Math.max(b.w, 1), (h - margin * 2) / Math.max(b.h, 1)), 0.1, maxZoom)
-  setViewport({ zoom, x: w / 2 / zoom - b.x - b.w / 2, y: h / 2 / zoom - b.y - b.h / 2 })
+  // Measured, since a narrow toolbar is taller than the margin there.
+  const bar = globalThis.document?.querySelector?.('[role=toolbar]')?.getBoundingClientRect()
+  const above = Math.max(margin, bar ? bar.bottom - top + 16 : 0), below = Math.max(margin, 56)
+  const zoom = clamp(Math.min((w - margin * 2) / Math.max(b.w, 1), (h - above - below) / Math.max(b.h, 1)), 0.1, maxZoom)
+  return { zoom, x: w / 2 / zoom - b.x - b.w / 2, y: (above + (h - above - below) / 2) / zoom - b.y - b.h / 2 }
 }
+export const showBox = (b: Box, maxZoom: number) => setViewport(fitBox(b, maxZoom))
+/** How a diagram is first shown: whole, and never above 100%. */
+export const fitViewport = (elements: Element[]): Viewport =>
+  elements.length ? fitBox(boundsOf(elements), 1) : { x: 0, y: 0, zoom: 1 }
 
 export const canvasApi: CanvasApi = {
   zoomTo: zoomCentered,
@@ -65,8 +73,8 @@ export const canvasApi: CanvasApi = {
   zoomOut: () => zoomCentered(viewport().zoom / 1.2),
   zoomToFit(ids) {
     const all = useStore.getState().doc.elements, els = ids ? all.filter((e) => ids.includes(e.id)) : all
-    if (els.length) showBox(boundsOf(els), ids ? 2 : 1)
-    else setViewport({ x: 0, y: 0, zoom: 1 })
+    if (ids && els.length) showBox(boundsOf(els), 2)
+    else setViewport(fitViewport(els))
   },
   center() {
     const b = visibleBox()
