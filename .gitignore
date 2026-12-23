@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+.DS_Store
+
+# Local working notes: agent briefs, reports, handoff
+/docs/tasks/
+/HANDOFF.md

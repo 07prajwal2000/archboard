@@ -1,0 +1,5 @@
+export { canvasActions } from './actions'
+export { Canvas } from './Canvas'
+export { boundsOf, removeElements } from './scene'
+export { toSvg } from './svg'
+export { canvasApi } from './view'

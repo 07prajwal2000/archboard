@@ -1,0 +1,853 @@
+{
+  "version": 1,
+  "id": "rag-pipeline",
+  "name": "RAG pipeline",
+  "createdAt": 1797986078486,
+  "updatedAt": 1797986082386,
+  "elements": [
+    {
+      "id": "in",
+      "x": -24,
+      "y": -48,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 1224,
+      "h": 132,
+      "name": "Ingestion",
+      "type": "frame",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "q",
+      "x": -24,
+      "y": 168,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 1224,
+      "h": 276,
+      "name": "Query",
+      "type": "frame",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "docs",
+      "x": 0,
+      "y": -12,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": "in",
+      "w": 196,
+      "h": 60,
+      "kind": "document-loader",
+      "text": "Documents",
+      "subtitle": "PDF, HTML, Markdown",
+      "icon": "lucide:files",
+      "props": {},
+      "type": "node",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "left"
+      }
+    },
+    {
+      "id": "chunk",
+      "x": 320,
+      "y": -12,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": "in",
+      "w": 196,
+      "h": 60,
+      "kind": "chunker",
+      "text": "Chunker",
+      "subtitle": "512 tokens, overlap",
+      "icon": "lucide:scissors",
+      "props": {},
+      "type": "node",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "left"
+      }
+    },
+    {
+      "id": "embed",
+      "x": 640,
+      "y": -12,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": "in",
+      "w": 196,
+      "h": 60,
+      "kind": "embedding-model",
+      "text": "Embedding model",
+      "subtitle": "Same for queries",
+      "icon": "lucide:binary",
+      "props": {},
+      "type": "node",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "left"
+      }
+    },
+    {
+      "id": "store",
+      "x": 960,
+      "y": -12,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": "in",
+      "w": 196,
+      "h": 60,
+      "kind": "vector-store",
+      "text": "Vector store",
+      "subtitle": "pgvector, HNSW",
+      "icon": "si:postgresql",
+      "props": {},
+      "type": "node",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "left"
+      }
+    },
+    {
+      "id": "user",
+      "x": 0,
+      "y": 204,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": "q",
+      "w": 196,
+      "h": 60,
+      "kind": "browser",
+      "text": "User",
+      "subtitle": "Asks a question",
+      "icon": "lucide:user",
+      "props": {},
+      "type": "node",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "left"
+      }
+    },
+    {
+      "id": "rewrite",
+      "x": 320,
+      "y": 204,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": "q",
+      "w": 196,
+      "h": 60,
+      "kind": "query-rewriter",
+      "text": "Query rewriter",
+      "subtitle": "Standalone query",
+      "icon": null,
+      "props": {},
+      "type": "node",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "left"
+      }
+    },
+    {
+      "id": "retrieve",
+      "x": 640,
+      "y": 204,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": "q",
+      "w": 196,
+      "h": 60,
+      "kind": "retriever",
+      "text": "Retriever",
+      "subtitle": "Vector + BM25",
+      "icon": "lucide:search",
+      "props": {},
+      "type": "node",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "left"
+      }
+    },
+    {
+      "id": "rerank",
+      "x": 960,
+      "y": 204,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": "q",
+      "w": 196,
+      "h": 60,
+      "kind": "reranker",
+      "text": "Reranker",
+      "subtitle": "Cross-encoder",
+      "icon": null,
+      "props": {},
+      "type": "node",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "left"
+      }
+    },
+    {
+      "id": "answer",
+      "x": 320,
+      "y": 360,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": "q",
+      "w": 196,
+      "h": 60,
+      "kind": "llm",
+      "text": "LLM",
+      "subtitle": "Answers with citations",
+      "icon": "lucide:sparkles",
+      "props": {},
+      "type": "node",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "left"
+      }
+    },
+    {
+      "id": "prompt",
+      "x": 960,
+      "y": 360,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": "q",
+      "w": 196,
+      "h": 60,
+      "kind": "prompt-template",
+      "text": "Prompt builder",
+      "subtitle": "Question + chunks",
+      "icon": "lucide:braces",
+      "props": {},
+      "type": "node",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "left"
+      }
+    },
+    {
+      "id": "docs-chunk",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "docs",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "end": {
+        "elementId": "chunk",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "startHead": "none",
+      "endHead": "arrow",
+      "text": "parse",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "chunk-embed",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "chunk",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "end": {
+        "elementId": "embed",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "startHead": "none",
+      "endHead": "arrow",
+      "text": "chunks",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "embed-store",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "embed",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "end": {
+        "elementId": "store",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "startHead": "none",
+      "endHead": "arrow",
+      "text": "upsert",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "dashed",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "user-rewrite",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "user",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "end": {
+        "elementId": "rewrite",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "startHead": "none",
+      "endHead": "arrow",
+      "text": "question",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "rewrite-retrieve",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "rewrite",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "end": {
+        "elementId": "retrieve",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "startHead": "none",
+      "endHead": "arrow",
+      "text": "query",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "retrieve-store",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "retrieve",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "end": {
+        "elementId": "store",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "startHead": "none",
+      "endHead": "arrow",
+      "text": "top_k=40",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "retrieve-rerank",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "retrieve",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "end": {
+        "elementId": "rerank",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "startHead": "none",
+      "endHead": "arrow",
+      "text": "40 chunks",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "rerank-prompt",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "rerank",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "end": {
+        "elementId": "prompt",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "startHead": "none",
+      "endHead": "arrow",
+      "text": "top 6",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "prompt-answer",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "prompt",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "end": {
+        "elementId": "answer",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "startHead": "none",
+      "endHead": "arrow",
+      "text": "prompt",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "answer-user",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "answer",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "end": {
+        "elementId": "user",
+        "anchor": [
+          0.5,
+          0.5
+        ]
+      },
+      "startHead": "none",
+      "endHead": "arrow",
+      "text": "stream",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "dashed",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    }
+  ],
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "files": {}
+}

@@ -1,0 +1,8 @@
+/* The editor fills the window and never scrolls; Home is an ordinary page. */
+html:has(.home) body { overflow: auto; }
+.home { font-size: 15px; line-height: 1.6; }
+.home h1, .home h2, .home h3 { text-wrap: balance; }
+.home p { text-wrap: pretty; }
+/* The editor's own dot grid. */
+.home-dots { background: var(--color-canvas) radial-gradient(var(--color-grid) 1px, transparent 1.3px) 0 0 / 20px 20px; }
+@media (prefers-reduced-motion: no-preference) { html:has(.home) { scroll-behavior: smooth; } }

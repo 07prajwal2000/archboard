@@ -1,0 +1,648 @@
+{
+  "version": 1,
+  "id": "ecommerce-schema-api",
+  "name": "E-commerce schema and API",
+  "createdAt": 1797985991414,
+  "updatedAt": 1797985995313,
+  "elements": [
+    {
+      "id": "users",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 260,
+      "h": 0,
+      "name": "users",
+      "columns": [
+        {
+          "id": "id",
+          "name": "id",
+          "dataType": "uuid",
+          "pk": true,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "email",
+          "name": "email",
+          "dataType": "text",
+          "pk": false,
+          "fk": false,
+          "unique": true,
+          "nullable": false
+        },
+        {
+          "id": "name",
+          "name": "name",
+          "dataType": "text",
+          "pk": false,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "created_at",
+          "name": "created_at",
+          "dataType": "timestamptz",
+          "pk": false,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        }
+      ],
+      "type": "table",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "orders",
+      "x": 340,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 260,
+      "h": 0,
+      "name": "orders",
+      "columns": [
+        {
+          "id": "id",
+          "name": "id",
+          "dataType": "uuid",
+          "pk": true,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "user_id",
+          "name": "user_id",
+          "dataType": "uuid",
+          "pk": false,
+          "fk": true,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "status",
+          "name": "status",
+          "dataType": "text",
+          "pk": false,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "total_cents",
+          "name": "total_cents",
+          "dataType": "int",
+          "pk": false,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "created_at",
+          "name": "created_at",
+          "dataType": "timestamptz",
+          "pk": false,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        }
+      ],
+      "type": "table",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "items",
+      "x": 680,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 260,
+      "h": 0,
+      "name": "order_items",
+      "columns": [
+        {
+          "id": "id",
+          "name": "id",
+          "dataType": "uuid",
+          "pk": true,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "order_id",
+          "name": "order_id",
+          "dataType": "uuid",
+          "pk": false,
+          "fk": true,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "product_id",
+          "name": "product_id",
+          "dataType": "uuid",
+          "pk": false,
+          "fk": true,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "quantity",
+          "name": "quantity",
+          "dataType": "int",
+          "pk": false,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "unit_cents",
+          "name": "unit_cents",
+          "dataType": "int",
+          "pk": false,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        }
+      ],
+      "type": "table",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "products",
+      "x": 680,
+      "y": 280,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 260,
+      "h": 0,
+      "name": "products",
+      "columns": [
+        {
+          "id": "id",
+          "name": "id",
+          "dataType": "uuid",
+          "pk": true,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "sku",
+          "name": "sku",
+          "dataType": "text",
+          "pk": false,
+          "fk": false,
+          "unique": true,
+          "nullable": false
+        },
+        {
+          "id": "name",
+          "name": "name",
+          "dataType": "text",
+          "pk": false,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "price_cents",
+          "name": "price_cents",
+          "dataType": "int",
+          "pk": false,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "stock",
+          "name": "stock",
+          "dataType": "int",
+          "pk": false,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        }
+      ],
+      "type": "table",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "payments",
+      "x": 340,
+      "y": 280,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 260,
+      "h": 0,
+      "name": "payments",
+      "columns": [
+        {
+          "id": "id",
+          "name": "id",
+          "dataType": "uuid",
+          "pk": true,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "order_id",
+          "name": "order_id",
+          "dataType": "uuid",
+          "pk": false,
+          "fk": true,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "provider",
+          "name": "provider",
+          "dataType": "text",
+          "pk": false,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        },
+        {
+          "id": "provider_ref",
+          "name": "provider_ref",
+          "dataType": "text",
+          "pk": false,
+          "fk": false,
+          "unique": true,
+          "nullable": false
+        },
+        {
+          "id": "status",
+          "name": "status",
+          "dataType": "text",
+          "pk": false,
+          "fk": false,
+          "unique": false,
+          "nullable": false
+        }
+      ],
+      "type": "table",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "orders-user_id",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "orders",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "portId": "user_id"
+      },
+      "end": {
+        "elementId": "users",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "portId": "id"
+      },
+      "startHead": "many",
+      "endHead": "one",
+      "text": "",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "items-order_id",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "items",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "portId": "order_id"
+      },
+      "end": {
+        "elementId": "orders",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "portId": "id"
+      },
+      "startHead": "many",
+      "endHead": "one",
+      "text": "",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "items-product_id",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "items",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "portId": "product_id"
+      },
+      "end": {
+        "elementId": "products",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "portId": "id"
+      },
+      "startHead": "many",
+      "endHead": "one",
+      "text": "",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "payments-order_id",
+      "x": 0,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 0,
+      "h": 0,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          120,
+          0
+        ]
+      ],
+      "routing": "elbow",
+      "start": {
+        "elementId": "payments",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "portId": "order_id"
+      },
+      "end": {
+        "elementId": "orders",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "portId": "id"
+      },
+      "startHead": "many",
+      "endHead": "one",
+      "text": "",
+      "type": "arrow",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    },
+    {
+      "id": "api",
+      "x": 1040,
+      "y": 0,
+      "angle": 0,
+      "groupIds": [],
+      "locked": false,
+      "frameId": null,
+      "w": 420,
+      "h": 0,
+      "name": "Shop API",
+      "baseUrl": "/api/v1",
+      "endpoints": [
+        {
+          "id": "a",
+          "method": "GET",
+          "path": "/products",
+          "summary": "List products",
+          "request": "",
+          "response": ""
+        },
+        {
+          "id": "b",
+          "method": "GET",
+          "path": "/products/{id}",
+          "summary": "One product",
+          "request": "",
+          "response": ""
+        },
+        {
+          "id": "c",
+          "method": "POST",
+          "path": "/orders",
+          "summary": "Place order",
+          "request": "",
+          "response": ""
+        },
+        {
+          "id": "d",
+          "method": "GET",
+          "path": "/orders/{id}",
+          "summary": "Order status",
+          "request": "",
+          "response": ""
+        },
+        {
+          "id": "f",
+          "method": "PATCH",
+          "path": "/orders/{id}",
+          "summary": "Cancel",
+          "request": "",
+          "response": ""
+        },
+        {
+          "id": "g",
+          "method": "POST",
+          "path": "/orders/{id}/payments",
+          "summary": "Pay",
+          "request": "",
+          "response": ""
+        }
+      ],
+      "type": "api",
+      "style": {
+        "stroke": "auto",
+        "fill": "none",
+        "strokeWidth": 1.5,
+        "dash": "solid",
+        "opacity": 1,
+        "radius": 6,
+        "fontSize": 14,
+        "font": "sans",
+        "align": "center"
+      }
+    }
+  ],
+  "viewport": {
+    "x": 0,
+    "y": 0,
+    "zoom": 1
+  },
+  "files": {}
+}
