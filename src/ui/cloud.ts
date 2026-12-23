@@ -137,6 +137,21 @@ export async function requestCloudPack(id: CloudId): Promise<CloudIcon[]> {
   }
 }
 
+/**
+ * Palette order: the results, then a row for each pack that is not loaded. A provider named in the query has its row
+ * first instead. No rows while the search box is empty.
+ */
+export function withLoadRows<T>(results: T[], rows: { id: CloudId; row: T }[], query: string): T[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  if (!words.length) return results
+  const named = (id: CloudId) => words.includes(id) || (id === 'gcp' && words.includes('google'))
+  return [
+    ...rows.filter((r) => named(r.id)).map((r) => r.row),
+    ...results,
+    ...rows.filter((r) => !named(r.id)).map((r) => r.row),
+  ]
+}
+
 export function cloudIconDataUrl(icon: CloudIcon): string {
   if (loadedModule) return loadedModule.iconDataUrl(icon)
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(icon.svg)}`

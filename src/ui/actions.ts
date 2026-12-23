@@ -31,6 +31,7 @@ export interface UiState {
   shortcutsOpen: boolean
   managerOpen: boolean
   openUrlOpen: boolean
+  embedOpen: boolean
   interchangeMode: InterchangeMode | null
   conflictDismissed: boolean
   contextMenu: ContextMenuState
@@ -60,6 +61,7 @@ export const useUiStore = create<UiState>()(() => ({
   shortcutsOpen: false,
   managerOpen: false,
   openUrlOpen: false,
+  embedOpen: false,
   interchangeMode: null,
   conflictDismissed: false,
   contextMenu: { open: false, x: 0, y: 0 },
@@ -279,10 +281,16 @@ export const uiActions: Action[] = [
   // File / Canvas manager / Interchange
   {
     id: 'ui.file.manager',
-    label: 'Manage canvases',
+    label: 'Manage canvases…',
     group: 'File',
     keys: ['mod+shift+o'],
     run: () => useUiStore.setState((s) => ({ managerOpen: !s.managerOpen, paletteOpen: false, shortcutsOpen: false })),
+  },
+  {
+    id: 'ui.file.embed',
+    label: 'Embed in a page…',
+    group: 'File',
+    run: () => useUiStore.setState({ embedOpen: true, paletteOpen: false, shortcutsOpen: false, managerOpen: false }),
   },
   {
     id: 'ui.file.importSql',

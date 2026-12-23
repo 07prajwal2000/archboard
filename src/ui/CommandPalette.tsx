@@ -1,11 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { FileText, LayoutTemplate, Search, Sparkles } from 'lucide-react'
+import { Download, FileText, LayoutTemplate, Loader2, Search, Sparkles } from 'lucide-react'
 import { canvasApi } from '../canvas'
 import { insertAt } from '../core/commands'
 import { listDocs, openDoc, type DocMeta } from '../io'
 import { catalog, templates } from '../shapes'
 import { announce, getAllActions, useUiStore } from './actions'
-import { cloudDisplayName, cloudIconDataUrl, insertCloudIconAt, useCloudStore } from './cloud'
+import {
+  cloudDisplayName,
+  cloudIconDataUrl,
+  ensureCloudModule,
+  insertCloudIconAt,
+  requestCloudPack,
+  useCloudStore,
+  withLoadRows,
+  type CloudMeta,
+} from './cloud'
 import { Dialog } from './Dialog'
 import { fuzzySearch } from './fuzzy'
 import { IconPreview } from './IconPicker'
@@ -18,7 +27,9 @@ interface PaletteItem {
   category: string
   keywords: string[]
   keys?: string[]
-  kind: 'action' | 'catalog' | 'template' | 'canvas' | 'cloud'
+  /** 'load' fetches an icon pack and leaves the palette open. */
+  kind: 'action' | 'catalog' | 'template' | 'canvas' | 'cloud' | 'load'
+  busy?: boolean
   icon?: string
   iconUrl?: string
   disabled?: boolean
@@ -30,20 +41,37 @@ export function CommandPalette() {
   const mode = useUiStore((s) => s.paletteMode)
   const clouds = useCloudStore((s) => s.clouds)
   const cloudPacks = useCloudStore((s) => s.packs)
+  const cloudStatus = useCloudStore((s) => s.status)
+  const statusMessage = useUiStore((s) => s.statusMessage)
 
   const [query, setQuery] = useState('')
-  const [activeIdx, setActiveIdx] = useState(0)
+  /** The selected row. Null, or a row that is gone, means the first. */
+  const [activeId, setActiveId] = useState<string | null>(null)
   const [docs, setDocs] = useState<DocMeta[]>([])
   const inputRef = useRef<HTMLInputElement>(null)
   const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const shownId = useRef<string | null>(null)
+  /** Whether the user typed or moved the selection since asking for a pack. */
+  const touched = useRef(false)
+
+  // Runs before the new icons are drawn: a selection the user made stays on its row, otherwise the first result is it.
+  useEffect(
+    () =>
+      useCloudStore.subscribe((s, prev) => {
+        if (s.packs !== prev.packs) setActiveId(touched.current ? shownId.current : null)
+      }),
+    [],
+  )
 
   const close = () => useUiStore.setState({ paletteOpen: false })
 
   useEffect(() => {
     if (!open) return
     setQuery('')
-    setActiveIdx(0)
+    setActiveId(null)
     queueMicrotask(() => inputRef.current?.focus())
+    // Only the small module with the list of providers. A pack is fetched when its row is pressed, never before.
+    void ensureCloudModule()
     if (mode === 'all') {
       let alive = true
       void listDocs()
@@ -149,14 +177,51 @@ export function CommandPalette() {
     return out
   }, [open, mode, docs, clouds, cloudPacks])
 
-  const ranked = useMemo(() => {
+  const results = useMemo(() => {
     const matches = fuzzySearch(items, query, (it) => [it.label, it.subtitle, ...it.keywords])
     return matches.map((r) => r.item).slice(0, 80)
   }, [items, query])
 
-  useEffect(() => {
-    setActiveIdx(0)
-  }, [query, mode])
+  const loadPack = (meta: CloudMeta) => {
+    // Back to the search box at once, caret where it was, to type on while the pack loads.
+    inputRef.current?.focus()
+    const { status } = useCloudStore.getState()
+    if (status[meta.id] === 'loading') return
+    touched.current = Object.values(status).includes('loading')
+    announce(`Loading ${meta.label} icons…`)
+    void requestCloudPack(meta.id).then(() => {
+      if (useCloudStore.getState().status[meta.id] === 'error') announce(`Couldn't load ${meta.label} icons.`)
+    })
+  }
+
+  // Added after the cut to 80, so that they cannot fall off it.
+  const loadRows = clouds
+    .filter((meta) => !cloudPacks[meta.id])
+    .map((meta) => {
+      const state = cloudStatus[meta.id]
+      const row: PaletteItem = {
+        id: `load:${meta.id}`,
+        label:
+          state === 'loading' ? `Loading ${meta.label} icons…`
+          : state === 'error' ? `Couldn't load ${meta.label} icons. Retry`
+          : `Load ${meta.label} icons`,
+        subtitle: `${meta.count} icons`,
+        category: meta.label,
+        keywords: [],
+        kind: 'load',
+        busy: state === 'loading',
+        run: () => loadPack(meta),
+      }
+      return { id: meta.id, row }
+    })
+  const ranked = withLoadRows(results, loadRows, query)
+  const activeIdx = Math.max(0, ranked.findIndex((it) => it.id === activeId))
+  shownId.current = ranked[activeIdx]?.id ?? null
+
+  const select = (idx: number) => {
+    touched.current = true
+    setActiveId(ranked[idx]?.id ?? null)
+  }
 
   useEffect(() => {
     itemRefs.current[activeIdx]?.scrollIntoView({ block: 'nearest' })
@@ -164,6 +229,7 @@ export function CommandPalette() {
 
   const runItem = (item: PaletteItem | undefined) => {
     if (!item || item.disabled) return
+    if (item.kind === 'load') return item.run()
     close()
     queueMicrotask(() => item.run())
   }
@@ -187,14 +253,18 @@ export function CommandPalette() {
           aria-controls="palette-listbox"
           aria-activedescendant={ranked[activeIdx] ? `palette-opt-${activeIdx}` : undefined}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            touched.current = true
+            setQuery(e.target.value)
+            setActiveId(null)
+          }}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') {
               e.preventDefault()
-              setActiveIdx((i) => (ranked.length ? (i + 1) % ranked.length : 0))
+              if (ranked.length) select((activeIdx + 1) % ranked.length)
             } else if (e.key === 'ArrowUp') {
               e.preventDefault()
-              setActiveIdx((i) => (ranked.length ? (i - 1 + ranked.length) % ranked.length : 0))
+              if (ranked.length) select((activeIdx - 1 + ranked.length) % ranked.length)
             } else if (e.key === 'Enter') {
               e.preventDefault()
               runItem(ranked[activeIdx])
@@ -222,59 +292,63 @@ export function CommandPalette() {
       </div>
 
       <div id="palette-listbox" role="listbox" className="flex-1 overflow-y-auto p-1.5">
-        {ranked.length === 0 ? (
+        {results.length === 0 && (
           <p className="py-8 text-center text-[12px] text-muted">
             {query ? `No results for “${query}”.` : 'No items available.'}
           </p>
-        ) : (
-          ranked.map((item, idx) => {
-            const active = idx === activeIdx
-            return (
-              <button
-                key={item.id}
-                id={`palette-opt-${idx}`}
-                ref={(el) => {
-                  itemRefs.current[idx] = el
-                }}
-                type="button"
-                role="option"
-                aria-selected={active}
-                disabled={item.disabled}
-                onMouseMove={() => {
-                  if (activeIdx !== idx) setActiveIdx(idx)
-                }}
-                onClick={() => runItem(item)}
-                className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-left text-[12px] disabled:opacity-40 ${
-                  active ? 'bg-accent-soft text-ink' : 'text-ink hover:bg-raised'
-                }`}
-              >
-                <span className="w-4 h-4 flex items-center justify-center shrink-0 text-muted">
-                  {item.kind === 'cloud' && item.iconUrl ? (
-                    <img src={item.iconUrl} alt="" loading="lazy" decoding="async" className="w-3.5 h-3.5 object-contain" />
-                  ) : item.kind === 'catalog' ? (
-                    <IconPreview id={item.icon ?? null} size={14} />
-                  ) : item.kind === 'template' ? (
-                    <LayoutTemplate className="w-3.5 h-3.5" />
-                  ) : item.kind === 'canvas' ? (
-                    <FileText className="w-3.5 h-3.5" />
-                  ) : (
-                    <Sparkles className="w-3.5 h-3.5" />
-                  )}
-                </span>
-                <span className="flex-1 min-w-0 truncate font-medium">{item.label}</span>
-                <span className="text-[11px] text-muted truncate max-w-[160px] hidden sm:inline">
-                  {item.subtitle}
-                </span>
-                {item.keys?.[0] && (
-                  <kbd className="font-mono text-[10px] px-1 py-px rounded border border-line bg-panel text-muted shrink-0">
-                    {formatKey(item.keys[0])}
-                  </kbd>
-                )}
-              </button>
-            )
-          })
         )}
+        {ranked.map((item, idx) => {
+          const active = idx === activeIdx
+          return (
+            <button
+              key={item.id}
+              id={`palette-opt-${idx}`}
+              ref={(el) => {
+                itemRefs.current[idx] = el
+              }}
+              type="button"
+              role="option"
+              aria-selected={active}
+              disabled={item.disabled}
+              aria-disabled={item.busy || undefined}
+              onMouseMove={() => {
+                if (activeIdx !== idx) select(idx)
+              }}
+              onClick={() => runItem(item)}
+              className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded text-left text-[12px] disabled:opacity-40 ${
+                active ? 'bg-accent-soft text-ink' : 'text-ink hover:bg-raised'
+              }`}
+            >
+              <span className="w-4 h-4 flex items-center justify-center shrink-0 text-muted">
+                {item.kind === 'cloud' && item.iconUrl ? (
+                  <img src={item.iconUrl} alt="" loading="lazy" decoding="async" className="w-3.5 h-3.5 object-contain" />
+                ) : item.kind === 'catalog' ? (
+                  <IconPreview id={item.icon ?? null} size={14} />
+                ) : item.kind === 'template' ? (
+                  <LayoutTemplate className="w-3.5 h-3.5" />
+                ) : item.kind === 'load' ? (
+                  item.busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />
+                ) : item.kind === 'canvas' ? (
+                  <FileText className="w-3.5 h-3.5" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5" />
+                )}
+              </span>
+              <span className="flex-1 min-w-0 truncate font-medium">{item.label}</span>
+              <span className="text-[11px] text-muted truncate max-w-[160px] hidden sm:inline">
+                {item.subtitle}
+              </span>
+              {item.keys?.[0] && (
+                <kbd className="font-mono text-[10px] px-1 py-px rounded border border-line bg-panel text-muted shrink-0">
+                  {formatKey(item.keys[0])}
+                </kbd>
+              )}
+            </button>
+          )
+        })}
       </div>
+      {/* The app's own status region is inert behind a modal dialog, so announcements are repeated in here. */}
+      <p role="status" className="sr-only">{statusMessage}</p>
     </Dialog>
   )
 }

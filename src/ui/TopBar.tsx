@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import {
   AlertCircle,
   AlertTriangle,
@@ -6,9 +6,9 @@ import {
   ChevronDown,
   Clock,
   Database,
-  FolderOpen,
   Keyboard,
   Loader2,
+  Menu,
   MessageSquare,
   Moon,
   PanelLeft,
@@ -22,7 +22,6 @@ import {
 } from 'lucide-react'
 import { change, redo, undo, useStore } from '../core/store'
 import {
-  ioActions,
   reconnectFile,
   renameDoc,
   useFileLink,
@@ -32,20 +31,21 @@ import {
   type FileLinkState,
   type SaveState,
 } from '../io'
-import { announce, openPalette, toggleRightTab, useUiStore } from './actions'
+import { announce, getAllActions, openPalette, toggleRightTab, useUiStore } from './actions'
 import { formatKey } from './keys'
 import { ImageFormatSubmenu } from './MenuSubmenu'
 import { showAnchoredPopover } from './popover'
 import { toggleTheme, useTheme } from './theme'
 
-const HIDDEN_SUBMENU_ACTION_IDS = new Set([
-  'file.copyPng',
-  'file.copyJpg',
-  'file.copySvg',
-  'file.exportPng',
-  'file.exportJpg',
-  'file.exportSvg',
-])
+/** What works on files and canvases, by action id. */
+const MAIN_MENU = [
+  ['file.new', 'file.newInFolder', 'file.open', 'file.openFolder', 'file.openUrl'],
+  ['file.save', 'file.saveAs', 'file.toggleDiskAutosave', 'file.reconnect'],
+  ['ui.file.importSql', 'ui.file.importOpenApi'],
+  ['ui.file.manager', 'file.home'],
+]
+/** Only what takes the diagram somewhere else. Copy as and Export as go above. */
+const SHARE_MENU = [['ui.file.embed'], ['ui.file.exportSql', 'ui.file.exportOpenApi']]
 
 export function TopBar() {
   const docId = useStore((s) => s.doc.id)
@@ -62,10 +62,7 @@ export function TopBar() {
 
   const [editingName, setEditingName] = useState(false)
   const [draftName, setDraftName] = useState(docName)
-  const [menuOpenCount, setMenuOpenCount] = useState(0)
   const nameInputRef = useRef<HTMLInputElement>(null)
-  const exportBtnRef = useRef<HTMLButtonElement>(null)
-  const exportPopRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!editingName) setDraftName(docName)
@@ -89,10 +86,6 @@ export function TopBar() {
     void renameDoc(docId, next)
     announce(`Renamed canvas to ${next}`)
   }
-
-  const shareActions = ioActions.filter(
-    (a) => (a.group === 'File' || !a.group) && !HIDDEN_SUBMENU_ACTION_IDS.has(a.id),
-  )
 
   return (
     <header className="h-10 shrink-0 bg-panel border-b border-line px-2 flex items-center justify-between gap-2 z-20 select-none">
@@ -127,16 +120,14 @@ export function TopBar() {
 
         <div className="h-4 w-px bg-line mx-0.5 hidden sm:block" aria-hidden="true" />
 
-        <button
-          type="button"
-          onClick={() => useUiStore.setState({ managerOpen: true, paletteOpen: false, shortcutsOpen: false })}
-          title={`Switch canvas (${formatKey('mod+shift+o')})`}
-          aria-label="Switch or manage canvases"
-          className="h-7 px-1.5 flex items-center gap-1 rounded text-muted hover:text-ink hover:bg-raised shrink-0"
+        <TopMenu
+          label="Menu"
+          align="left"
+          groups={MAIN_MENU}
+          buttonClass="h-7 w-7 shrink-0 flex items-center justify-center rounded text-muted hover:text-ink hover:bg-raised"
         >
-          <FolderOpen className="w-3.5 h-3.5" />
-          <ChevronDown className="w-3 h-3" />
-        </button>
+          <Menu className="w-4 h-4" />
+        </TopMenu>
 
         {editingName ? (
           <input
@@ -278,125 +269,21 @@ export function TopBar() {
           {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
 
-        <button
-          ref={exportBtnRef}
-          type="button"
-          onClick={() => {
-            setMenuOpenCount((n) => n + 1)
-            showAnchoredPopover(exportPopRef.current, exportBtnRef.current, { align: 'right' })
-          }}
-          aria-haspopup="menu"
-          aria-label="Share and export"
-          className="h-7 px-2 flex items-center gap-1.5 rounded border border-line bg-panel hover:bg-raised text-ink text-[12px] font-medium"
+        <TopMenu
+          label="Share and export"
+          align="right"
+          groups={SHARE_MENU}
+          buttonClass="h-7 px-2 flex items-center gap-1.5 rounded border border-line bg-panel hover:bg-raised text-ink text-[12px] font-medium"
+          top={(close) => (
+            <>
+              <ImageFormatSubmenu mode="copy" label="Copy as" onDone={close} />
+              <ImageFormatSubmenu mode="export" label="Export as" onDone={close} />
+            </>
+          )}
         >
           <Share2 className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Share</span>
-        </button>
-
-        <div
-          ref={exportPopRef}
-          popover="auto"
-          role="menu"
-          aria-label="Share and export menu"
-          onKeyDown={(e) => {
-            if (e.target !== e.currentTarget && (e.target as HTMLElement).closest('[role="menu"]') !== e.currentTarget) {
-              return
-            }
-            const items = Array.from(
-              e.currentTarget.querySelectorAll<HTMLButtonElement>(
-                ':scope > button[role="menuitem"]:not(:disabled), :scope > div > button[role="menuitem"]:not(:disabled)',
-              ),
-            )
-            if (!items.length) return
-            const idx = items.indexOf(document.activeElement as HTMLButtonElement)
-            if (e.key === 'ArrowDown') {
-              e.preventDefault()
-              items[(idx + 1) % items.length].focus()
-            } else if (e.key === 'ArrowUp') {
-              e.preventDefault()
-              items[(idx - 1 + items.length) % items.length].focus()
-            } else if (e.key === 'Home') {
-              e.preventDefault()
-              items[0].focus()
-            } else if (e.key === 'End') {
-              e.preventDefault()
-              items[items.length - 1].focus()
-            }
-          }}
-          className="w-64 bg-panel border border-line rounded-md p-1 text-ink text-[12px] overflow-visible"
-        >
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              exportPopRef.current?.hidePopover()
-              useUiStore.setState({ managerOpen: true })
-            }}
-            className="w-full flex items-center gap-2 px-2 py-1.5 rounded hover:bg-raised text-left whitespace-nowrap"
-          >
-            <FolderOpen className="w-3.5 h-3.5 text-muted shrink-0" />
-            <span className="flex-1">Manage canvases…</span>
-            <span className="font-mono text-[10px] text-muted shrink-0">{formatKey('mod+shift+o')}</span>
-          </button>
-          <div className="my-1 border-t border-line" role="separator" />
-          <ImageFormatSubmenu
-            mode="copy"
-            label="Copy as"
-            onDone={() => exportPopRef.current?.hidePopover()}
-          />
-          <ImageFormatSubmenu
-            mode="export"
-            label="Export as"
-            onDone={() => exportPopRef.current?.hidePopover()}
-          />
-          <div className="my-1 border-t border-line" role="separator" />
-          {(
-            [
-              ['import-sql', 'Import SQL DDL…'],
-              ['import-openapi', 'Import OpenAPI JSON…'],
-              ['export-sql', 'Export SQL DDL…'],
-              ['export-openapi', 'Export OpenAPI JSON…'],
-            ] as const
-          ).map(([mode, label]) => (
-            <button
-              key={mode}
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                exportPopRef.current?.hidePopover()
-                useUiStore.setState({ interchangeMode: mode })
-              }}
-              className="w-full flex items-center gap-2 px-2 py-1.5 rounded hover:bg-raised text-left"
-            >
-              <span className="flex-1 truncate">{label}</span>
-            </button>
-          ))}
-          {shareActions.length > 0 && <div className="my-1 border-t border-line" role="separator" />}
-          {shareActions
-            .filter((action) => !action.enabled || action.enabled())
-            .map((action) => (
-              <button
-                key={`${action.id}:${menuOpenCount}`}
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  exportPopRef.current?.hidePopover()
-                  action.run()
-                }}
-                className="w-full flex items-center gap-2 px-2 py-1.5 rounded hover:bg-raised text-left whitespace-nowrap"
-              >
-                <span className="flex-1 truncate">{action.label}</span>
-                {action.keys?.[0] && (
-                  <span className="font-mono text-[10px] text-muted shrink-0">{formatKey(action.keys[0])}</span>
-                )}
-              </button>
-            ))}
-          {shareActions.length === 0 && (
-            <div className="px-2 py-1.5 text-[11px] text-muted border-t border-line mt-1 pt-1.5">
-              Export and share actions appear here once loaded.
-            </div>
-          )}
-        </div>
+        </TopMenu>
 
         <div className="h-4 w-px bg-line mx-0.5 hidden sm:block" aria-hidden="true" />
 
@@ -423,6 +310,111 @@ export function TopBar() {
         ))}
       </div>
     </header>
+  )
+}
+
+/** A top bar button and the menu it opens: groups of actions, with a line between them. */
+function TopMenu({ label, align, buttonClass, groups, top, children }: {
+  label: string
+  align: 'left' | 'right'
+  buttonClass: string
+  groups: string[][]
+  /** Items that are not actions, above the first group. */
+  top?: (close: () => void) => ReactNode
+  children: ReactNode
+}) {
+  const button = useRef<HTMLButtonElement>(null)
+  const pop = useRef<HTMLDivElement>(null)
+  const id = useId()
+  // Only to render again at every opening, so that labels and `enabled()` are read afresh.
+  const [, setOpened] = useState(0)
+  const close = () => pop.current?.hidePopover()
+  const actions = new Map(getAllActions().map((a) => [a.id, a]))
+  const shown = groups
+    .map((ids) => ids.flatMap((id) => actions.get(id) ?? []).filter((a) => !a.enabled || a.enabled()))
+    .filter((group) => group.length)
+
+  return (
+    <>
+      <button
+        ref={button}
+        type="button"
+        // Named as the opener so that pressing it again is not an outside click, which would close and then reopen.
+        popoverTarget={id}
+        onClick={(e) => {
+          e.preventDefault()
+          setOpened((n) => n + 1)
+          showAnchoredPopover(pop.current, button.current, { align })
+          pop.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus()
+        }}
+        aria-haspopup="menu"
+        aria-label={label}
+        title={label}
+        className={buttonClass}
+      >
+        {children}
+      </button>
+
+      <div
+        ref={pop}
+        id={id}
+        popover="auto"
+        role="menu"
+        aria-label={label}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget && (e.target as HTMLElement).closest('[role="menu"]') !== e.currentTarget) {
+            return
+          }
+          const items = Array.from(
+            e.currentTarget.querySelectorAll<HTMLButtonElement>(
+              ':scope > button[role="menuitem"]:not(:disabled), :scope > div > button[role="menuitem"]:not(:disabled)',
+            ),
+          )
+          if (!items.length) return
+          const idx = items.indexOf(document.activeElement as HTMLButtonElement)
+          if (e.key === 'ArrowDown') {
+            e.preventDefault()
+            items[(idx + 1) % items.length].focus()
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault()
+            items[(idx - 1 + items.length) % items.length].focus()
+          } else if (e.key === 'Home') {
+            e.preventDefault()
+            items[0].focus()
+          } else if (e.key === 'End') {
+            e.preventDefault()
+            items[items.length - 1].focus()
+          }
+        }}
+        // Scrolls in a short window. The submenus are fixed, so this does not clip them.
+        className="w-60 max-h-[calc(100dvh-56px)] overflow-y-auto bg-panel border border-line rounded-md p-1 text-ink text-[12px]"
+      >
+        {top?.(close)}
+        {shown.map((group, i) => (
+          // By position: a new key at opening would replace the button that was just focused.
+          <div key={i}>
+            {i > 0 && <div className="my-1 border-t border-line" role="separator" />}
+            {group.map((action) => (
+              <button
+                key={action.id}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  close()
+                  action.run()
+                }}
+                className="w-full flex items-center gap-2 px-2 py-1.5 rounded hover:bg-raised text-left whitespace-nowrap"
+              >
+                <span className="flex-1 truncate">{action.label}</span>
+                {action.keys?.[0] && (
+                  <span className="font-mono text-[10px] text-muted shrink-0">{formatKey(action.keys[0])}</span>
+                )}
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+    </>
   )
 }
 

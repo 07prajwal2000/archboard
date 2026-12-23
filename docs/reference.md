@@ -54,6 +54,36 @@ The installed app registers as a handler for `.archb` and `.json`. Operating sys
 - The file is copied into the browser. Opening the same URL again reuses that copy if you have not edited it.
 - CORS and network failures, 404s, oversized and malformed files are reported.
 
+## Embed in a page
+
+**Share > Embed in a page…** (also in the command palette) builds the code: paste the published file's address, choose the size,
+theme, controls and background, then preview and copy it. The same dialog downloads the canvas to publish.
+
+`?embed&url=<file>` is a read-only view of a diagram, made for an iframe in a blog post or docs page. `url` follows the rules above;
+percent-encode it if the file address has an `&` of its own.
+
+```html
+<iframe src="https://07prajwal2000.github.io/archboard/?embed&url=https://github.com/<owner>/<repo>/blob/main/<file>.archboard.json"
+  title="Architecture diagram" style="width:100%; aspect-ratio:16/9; border:0" loading="lazy" allowfullscreen></iframe>
+```
+
+You set the size, on the iframe. The whole diagram is fitted into it, never above 100%; 280 x 180 is about the smallest useful size.
+
+| Parameter | Effect |
+|---|---|
+| `theme=light`, `theme=dark` | Fixes the theme. Without it, the reader's system theme, followed live. The app's saved theme is not used. |
+| `controls=0` | Hides zoom in, zoom out and fit. The "Open in Archboard" link stays. |
+| `background=0` | Transparent, so your page shows through. See below. |
+
+With `background=0`, set `theme` to match your page, or a reader's light system theme puts dark lines on your dark page. Also add
+`color-scheme:normal` to the iframe's `style`: without it, a page that declares `color-scheme: dark` gets an opaque white box, because
+browsers only see through a frame whose color scheme matches.
+
+- **Reading**: a plain wheel or one finger scrolls your page. `Ctrl`/`Cmd` + wheel or a pinch zooms, a mouse drag or two fingers pan.
+  With the viewer focused, arrows pan, `+` and `-` zoom, `0` or `Shift+1` fits.
+- **Nothing is kept**: the embed writes no storage, adds no history entries and installs no service worker.
+- **`sandbox`**: `allow-scripts` is enough to show the diagram. "Open in Archboard" also needs `allow-popups allow-popups-to-escape-sandbox`.
+
 ## Export
 
 PNG and JPG (1x, 2x, 3x) and SVG, of the selection or the whole canvas. Browsers cannot put JPG on the clipboard, so copying as JPG

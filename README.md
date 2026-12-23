@@ -97,6 +97,9 @@ https://07prajwal2000.github.io/archboard/?url=https://github.com/07prajwal2000/
 
 It works for any CORS-enabled HTTPS URL; GitHub `blob` links are converted for you.
 
+To show a diagram read-only in a blog post, use `?embed&url=...` as the `src` of an iframe and give the iframe any size you like:
+see [Embed in a page](docs/reference.md#embed-in-a-page).
+
 ## Agent tools
 
 For agents outside the app: tools to read and edit the canvas (add, connect, lay out, undo, SQL and OpenAPI, cloud icons) are available on `window.archboard`:

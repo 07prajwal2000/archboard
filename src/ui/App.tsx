@@ -7,6 +7,7 @@ import { CanvasManager } from './CanvasManager'
 import { CommandPalette } from './CommandPalette'
 import { ConflictDialog } from './ConflictDialog'
 import { ContextMenu } from './ContextMenu'
+import { EmbedDialog } from './EmbedDialog'
 import { EmptyState } from './EmptyState'
 import { InterchangeDialog } from './InterchangeDialog'
 import { useKeyHandler } from './keys'
@@ -152,6 +153,7 @@ export function App() {
       <ShortcutsDialog />
       <CanvasManager />
       <OpenUrlDialog />
+      <EmbedDialog />
       <InterchangeDialog />
       <ConflictDialog />
       <ContextMenu />

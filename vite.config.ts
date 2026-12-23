@@ -37,7 +37,8 @@ export default defineConfig({
     findAiFiles,
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'script',
+      // main.tsx registers the worker, so that an embed can leave it out.
+      injectRegister: false,
       manifest: {
         name: 'Archboard',
         short_name: 'Archboard',
