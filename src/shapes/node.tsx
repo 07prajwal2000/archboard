@@ -42,7 +42,7 @@ const EXTERNAL_KINDS = new Set([
 const SECURITY_KINDS = new Set([
   'security', 'firewall', 'waf', 'iam', 'auth', 'auth-service', 'oauth', 'oidc', 'keycloak',
   'vault', 'secrets', 'kms', 'certificate', 'rate-limiter', 'guardrail', 'permission-gate',
-  'human-approval', 'evaluator', 'policy-engine',
+  'human-approval', 'evaluator', 'policy-engine', 'network-acl', 'security-group',
 ])
 
 const OBSERVABILITY_KINDS = new Set([
@@ -68,6 +68,17 @@ const KIND_ICONS: Record<string, string> = {
   dns: 'lucide:compass',
   'reverse-proxy': 'lucide:split',
   vpc: 'lucide:network',
+  'nat-gateway': 'lucide:arrow-up-from-line',
+  'nat64-gateway': 'lucide:arrow-right-from-line',
+  'internet-gateway': 'lucide:door-open',
+  'egress-only-gateway': 'lucide:log-out',
+  'route-table': 'lucide:milestone',
+  'network-acl': 'lucide:list-filter',
+  'security-group': 'lucide:brick-wall-shield',
+  'public-ip': 'lucide:map-pin',
+  'vpn-gateway': 'lucide:globe-lock',
+  'network-peering': 'lucide:cable',
+  'private-endpoint': 'lucide:ethernet-port',
   ingress: 'lucide:arrow-left-right',
   mesh: 'lucide:waypoints',
   database: 'lucide:database',

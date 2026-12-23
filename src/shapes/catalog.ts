@@ -1,7 +1,7 @@
 /** Plain-data component catalog covering infra, schema, API, wireframes, AI models, RAG, agents, and harness. */
 import type { ElementInput } from '../core/commands'
 import type { CatalogItem } from '../core/contracts'
-import type { Column, Endpoint } from '../core/types'
+import type { Column, Endpoint, Style } from '../core/types'
 import { uid } from './measure'
 import { apiMinSize } from './api'
 import { nodeAlign, nodeMinSize } from './node'
@@ -36,9 +36,20 @@ const NODE_SPECS: NodeSpec[] = [
   { id: 'net.cdn', label: 'CDN', category: 'Networking', kind: 'cdn', icon: 'si:cloudflare', subtitle: 'Edge cache', keywords: ['cloudfront', 'fastly', 'cloudflare'] },
   { id: 'net.dns', label: 'DNS', category: 'Networking', kind: 'dns', icon: 'lucide:compass', subtitle: 'Route 53 / DNS', keywords: ['domain', 'resolver'] },
   { id: 'net.proxy', label: 'Reverse Proxy', category: 'Networking', kind: 'reverse-proxy', icon: 'si:nginx', subtitle: 'TLS termination', keywords: ['nginx', 'caddy', 'traefik'] },
-  { id: 'net.vpc', label: 'VPC / Network', category: 'Networking', kind: 'vpc', icon: 'lucide:network', subtitle: 'Private subnet', keywords: ['subnet', 'vlan', 'cidr'] },
+  { id: 'net.vpc', label: 'VPC / Network', category: 'Networking', kind: 'vpc', icon: 'lucide:network', subtitle: 'Isolated network', keywords: ['subnet', 'vlan', 'cidr'] },
   { id: 'net.ingress', label: 'Ingress Controller', category: 'Networking', kind: 'ingress', icon: 'lucide:arrow-left-right', subtitle: 'Cluster ingress', keywords: ['k8s', 'route', 'http'] },
   { id: 'net.mesh', label: 'Service Mesh', category: 'Networking', kind: 'mesh', icon: 'si:istio', subtitle: 'mTLS & retries', keywords: ['istio', 'linkerd', 'envoy'] },
+  { id: 'net.nat', label: 'NAT Gateway (IPv4)', category: 'Networking', kind: 'nat-gateway', icon: 'lucide:arrow-up-from-line', subtitle: 'Outbound only', keywords: ['nat', 'snat', 'egress', 'cloud nat', 'ipv4'], props: { ip: 'IPv4' } },
+  { id: 'net.nat6', label: 'NAT Gateway (IPv6)', category: 'Networking', kind: 'nat64-gateway', icon: 'lucide:arrow-right-from-line', subtitle: 'NAT64 / DNS64', keywords: ['nat64', 'dns64', 'egress', 'ipv6'], props: { ip: 'IPv6' } },
+  { id: 'net.igw', label: 'Internet Gateway', category: 'Networking', kind: 'internet-gateway', icon: 'lucide:door-open', subtitle: 'IPv4 / IPv6', keywords: ['igw', 'public', 'ipv6'] },
+  { id: 'net.eigw', label: 'Egress-only Gateway', category: 'Networking', kind: 'egress-only-gateway', icon: 'lucide:log-out', subtitle: 'IPv6 outbound only', keywords: ['eigw', 'ipv6'], props: { ip: 'IPv6' } },
+  { id: 'net.routes', label: 'Route Table', category: 'Networking', kind: 'route-table', icon: 'lucide:milestone', subtitle: 'Subnet routes', keywords: ['routing', 'cidr', 'subnet'], props: { '0.0.0.0/0': 'NAT gateway', '::/0': 'egress-only gateway' } },
+  { id: 'net.nacl', label: 'Network ACL', category: 'Networking', kind: 'network-acl', icon: 'lucide:list-filter', subtitle: 'Subnet rules', keywords: ['nacl', 'stateless', 'firewall', 'subnet'] },
+  { id: 'net.sg', label: 'Security Group', category: 'Networking', kind: 'security-group', icon: 'lucide:brick-wall-shield', subtitle: 'Instance firewall', keywords: ['nsg', 'stateful', 'firewall'] },
+  { id: 'net.public-ip', label: 'Public IP', category: 'Networking', kind: 'public-ip', icon: 'lucide:map-pin', subtitle: 'Static address', keywords: ['elastic ip', 'eip', 'ipv4', 'ipv6'] },
+  { id: 'net.vpn', label: 'VPN Gateway', category: 'Networking', kind: 'vpn-gateway', icon: 'lucide:globe-lock', subtitle: 'Site-to-site IPsec', keywords: ['tunnel', 'wireguard'] },
+  { id: 'net.peering', label: 'Network Peering', category: 'Networking', kind: 'network-peering', icon: 'lucide:cable', subtitle: 'Private routing', keywords: ['vpc peering', 'transit'] },
+  { id: 'net.private-endpoint', label: 'Private Endpoint', category: 'Networking', kind: 'private-endpoint', icon: 'lucide:ethernet-port', subtitle: 'Private service access', keywords: ['privatelink', 'private service connect'] },
 
   // Data
   { id: 'data.postgres', label: 'PostgreSQL', category: 'Data', kind: 'postgres', icon: 'si:postgresql', subtitle: 'Relational DB', keywords: ['sql', 'rds', 'pg', 'oltp'], props: { engine: 'postgres 17' } },
@@ -336,8 +347,23 @@ const uiItems: CatalogItem[] = UI_SPECS.map((spec) => ({
   },
 }))
 
+/** Network boundaries are frames, so that what is dropped inside moves with them. */
+const boundary = (id: string, label: string, icon: string, name: string, w: number, h: number, stroke: string, dash: Style['dash'], keywords: string[]): CatalogItem => ({
+  id, label, category: 'Networking', icon,
+  keywords: ['cidr', 'network', ...keywords],
+  create: () => [{ type: 'frame', name, w, h, style: { stroke, dash } }],
+})
+
+const boundaryItems: CatalogItem[] = [
+  boundary('net.vpc-boundary', 'VPC Boundary', 'lucide:cloud', 'VPC 10.0.0.0/16', 960, 560, 'auto', 'solid', ['vnet', 'subnet']),
+  boundary('net.subnet-public', 'Public Subnet', 'lucide:globe', 'Public subnet 10.0.1.0/24', 420, 280, 'var(--color-subnet-public)', 'dashed', ['subnet']),
+  boundary('net.subnet-private', 'Private Subnet', 'lucide:lock', 'Private subnet 10.0.2.0/24', 420, 280, 'var(--color-accent)', 'dashed', ['subnet']),
+  boundary('net.subnet-dual', 'Subnet (IPv4/IPv6)', 'lucide:square-dashed', 'Subnet 10.0.3.0/24, 2001:db8:0:3::/64', 420, 280, 'auto', 'dotted', ['subnet', 'ipv6', 'dual stack']),
+]
+
 export const catalog: CatalogItem[] = [
   ...NODE_SPECS.map(buildNodeItem),
+  ...boundaryItems,
   ...schemaItems,
   ...apiItems,
   ...uiItems,

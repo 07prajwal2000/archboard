@@ -16,6 +16,7 @@
   --color-accent: #2f5fe0;
   --color-accent-soft: #e6edfd;
   --color-danger: #c93434;
+  --color-subnet-public: #2e7d4f;
   /* Laser pointer only, the same in both themes. */
   --color-laser: #ff0a0a;
   --color-laser-core: #fff0ea;
@@ -32,6 +33,7 @@
   --color-accent: #7a9cff;
   --color-accent-soft: #22305a;
   --color-danger: #f07070;
+  --color-subnet-public: #6cbf8e;
 }
 /* Sticky notes are paper: the same in both themes. Outside @theme so that unused ones are not dropped from the build. */
 :root {

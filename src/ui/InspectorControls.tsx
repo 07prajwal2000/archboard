@@ -119,7 +119,7 @@ export function ColorControl({
   allowNone?: boolean
   onChange: (next: string) => void
 }) {
-  const colorVal = value === 'mixed' || value === 'auto' || value === 'none' ? '#2f5fe0' : value
+  const colorVal = value.startsWith('#') ? value : '#2f5fe0'
 
   return (
     <div className="flex items-center gap-[3px] flex-wrap w-full">

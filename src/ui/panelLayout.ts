@@ -78,3 +78,24 @@ export function savePanelLayout(layout: PanelLayout) {
     // Ignore storage errors in restricted contexts.
   }
 }
+
+const CATEGORIES_KEY = 'archboard-library-categories'
+
+/** The library categories the user opened or closed, by name. One that is not listed has its default. */
+export function loadOpenCategories(): Record<string, boolean> {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(CATEGORIES_KEY) ?? '{}')
+    if (!parsed || typeof parsed !== 'object') return {}
+    return Object.fromEntries(Object.entries(parsed).filter(([, v]) => typeof v === 'boolean'))
+  } catch {
+    return {}
+  }
+}
+
+export function saveOpenCategories(open: Record<string, boolean>) {
+  try {
+    window.localStorage.setItem(CATEGORIES_KEY, JSON.stringify(open))
+  } catch {
+    // Blocked or full storage: the choice lasts as long as the page.
+  }
+}

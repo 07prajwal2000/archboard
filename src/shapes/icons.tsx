@@ -108,6 +108,16 @@ import L_Microscope from 'lucide-react/icons/microscope'
 import L_Monitor from 'lucide-react/icons/monitor'
 import L_MousePointerClick from 'lucide-react/icons/mouse-pointer-click'
 import L_Network from 'lucide-react/icons/network'
+import L_SquareDashed from 'lucide-react/icons/square-dashed'
+import L_EthernetPort from 'lucide-react/icons/ethernet-port'
+import L_GlobeLock from 'lucide-react/icons/globe-lock'
+import L_BrickWallShield from 'lucide-react/icons/brick-wall-shield'
+import L_ListFilter from 'lucide-react/icons/list-filter'
+import L_Milestone from 'lucide-react/icons/milestone'
+import L_LogOut from 'lucide-react/icons/log-out'
+import L_DoorOpen from 'lucide-react/icons/door-open'
+import L_ArrowRightFromLine from 'lucide-react/icons/arrow-right-from-line'
+import L_ArrowUpFromLine from 'lucide-react/icons/arrow-up-from-line'
 import L_NotebookText from 'lucide-react/icons/notebook-text'
 import L_Package from 'lucide-react/icons/package'
 import L_PanelLeft from 'lucide-react/icons/panel-left'
@@ -467,6 +477,16 @@ const lucideIcons: Record<string, { label: string; Component: LucideIcon }> = {
   'monitor': { label: 'Monitor', Component: L_Monitor },
   'mouse-pointer-click': { label: 'Mouse Pointer Click', Component: L_MousePointerClick },
   'network': { label: 'Network', Component: L_Network },
+  'square-dashed': { label: 'Square Dashed', Component: L_SquareDashed },
+  'ethernet-port': { label: 'Ethernet Port', Component: L_EthernetPort },
+  'globe-lock': { label: 'Globe Lock', Component: L_GlobeLock },
+  'brick-wall-shield': { label: 'Brick Wall Shield', Component: L_BrickWallShield },
+  'list-filter': { label: 'List Filter', Component: L_ListFilter },
+  'milestone': { label: 'Milestone', Component: L_Milestone },
+  'log-out': { label: 'Log Out', Component: L_LogOut },
+  'door-open': { label: 'Door Open', Component: L_DoorOpen },
+  'arrow-right-from-line': { label: 'Arrow Right From Line', Component: L_ArrowRightFromLine },
+  'arrow-up-from-line': { label: 'Arrow Up From Line', Component: L_ArrowUpFromLine },
   'notebook-text': { label: 'Notebook Text', Component: L_NotebookText },
   'package': { label: 'Package', Component: L_Package },
   'panel-left': { label: 'Panel Left', Component: L_PanelLeft },

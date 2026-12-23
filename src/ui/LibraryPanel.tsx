@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
-import { LayoutTemplate, Search, Trash2, Upload, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, LayoutTemplate, Search, Trash2, Upload, X } from 'lucide-react'
 import { canvasApi } from '../canvas'
 import { addElements, insertAt } from '../core/commands'
 import type { CatalogItem } from '../core/contracts'
@@ -12,6 +12,7 @@ import { CloudFolderView, CloudPacksSection } from './CloudSection'
 import { FilesSection } from './FilesSection'
 import { fuzzySearch } from './fuzzy'
 import { IconPreview } from './IconPicker'
+import { loadOpenCategories, saveOpenCategories } from './panelLayout'
 import { ResizeHandle } from './ResizeHandle'
 
 const TABS: { id: LibraryTab; label: string }[] = [
@@ -34,6 +35,7 @@ export function LibraryPanel() {
   const [query, setQuery] = useState('')
   const [dropActive, setDropActive] = useState(false)
   const panelRef = useRef<HTMLElement>(null)
+  const [openCategories, setOpenCategories] = useState(loadOpenCategories)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
@@ -249,12 +251,33 @@ export function LibraryPanel() {
                 ))}
               </div>
             ) : (
-              filteredCatalog.map(([category, items]) => (
+              filteredCatalog.map(([category, items], i) => {
+                // Only the first is open until the user says otherwise.
+                const expanded = openCategories[category] ?? i === 0
+                const Chevron = expanded ? ChevronDown : ChevronRight
+                return (
                 <section key={category} aria-label={category}>
-                  <h3 className="text-[10px] font-semibold uppercase tracking-wider text-muted px-1 mb-1">
-                    {category}
+                  <h3 className="mb-1">
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      onClick={() => {
+                        const next = { ...openCategories, [category]: !expanded }
+                        setOpenCategories(next)
+                        saveOpenCategories(next)
+                      }}
+                      // Enter and Space press the heading; the canvas shortcuts must not take them.
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') e.stopPropagation()
+                      }}
+                      className="w-full flex items-center gap-1 px-1 py-0.5 rounded text-left text-[10px] font-semibold uppercase tracking-wider text-muted hover:text-ink hover:bg-raised"
+                    >
+                      <Chevron className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span className="flex-1 min-w-0 truncate">{category}</span>
+                      <span className="font-normal tabular-nums">{items.length}</span>
+                    </button>
                   </h3>
-                  <div className="grid grid-cols-1 @[245px]:grid-cols-2 @[380px]:grid-cols-3 gap-1">
+                  {expanded && <div className="grid grid-cols-1 @[245px]:grid-cols-2 @[380px]:grid-cols-3 gap-1">
                     {items.map((item) => (
                       <button
                         key={item.id}
@@ -273,9 +296,10 @@ export function LibraryPanel() {
                         <span className="line-clamp-2 break-words min-w-0">{item.label}</span>
                       </button>
                     ))}
-                  </div>
+                  </div>}
                 </section>
-              ))
+                )
+              })
             )}
             <CloudPacksSection mode="components" query={query} />
           </>
