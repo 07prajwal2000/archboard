@@ -5,6 +5,7 @@
 import { createRoot } from 'react-dom/client'
 import type { Handle, Start } from './home/open'
 import { readRecents } from './home/recents'
+import { watchUpdates } from './update'
 
 const root = createRoot(document.getElementById('root')!)
 const query = () => new URLSearchParams(location.search)
@@ -16,6 +17,9 @@ const open = async (start?: Start) => {
   inEditor = true
   await (await load()).openEditor(root, start)
 }
+
+// Before anything is awaited, so that a new version taking over is never missed. Home has nothing to save.
+watchUpdates(() => (inEditor ? load() : null))
 
 // Both live in one page load, so the back button only changes the address. The other side then starts clean.
 addEventListener('popstate', async () => {

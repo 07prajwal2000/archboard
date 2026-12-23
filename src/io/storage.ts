@@ -537,6 +537,14 @@ function onBeforeUnload(event: BeforeUnloadEvent) {
 }
 
 const unsavedWork = () => dirtyContent || writes.size > 0 || diskPending()
+export const hasUnsavedWork = (): boolean => unsavedWork()
+
+/** After a flush: why leaving the page would lose a save, or null. A file that only waits for permission is not a failure. */
+export function saveFailure(): string | null {
+  if (dirtyContent) return useSaveStore.getState().error ?? 'Changes could not be saved.'
+  const { status, error } = useLinkStore.getState()
+  return diskPending() && (status === 'error' || status === 'conflict') ? (error ?? 'The file could not be saved.') : null
+}
 
 /** The close warning is attached only while there is something to lose. */
 function updateGuard() {

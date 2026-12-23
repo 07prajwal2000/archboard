@@ -5,6 +5,7 @@ import './home.css'
 import type { Handle, Start } from './open'
 import { ago, readRecents, type Recents } from './recents'
 import sizes from './sizes.json'
+import { updateReady } from '../update'
 
 type Open = (start: Start) => Promise<void>
 interface Props { recents: Recents; open: Open; preload: () => unknown }
@@ -44,7 +45,8 @@ export function Home({ recents: first, open, preload }: Props) {
   const to = (start: Start) => ({
     href: address(start),
     onClick: (e: MouseEvent) => {
-      if (!plain(e)) return
+      // After an update the editor's old code is gone, so the link is followed for real.
+      if (!plain(e) || updateReady) return
       e.preventDefault()
       void open(start)
     },

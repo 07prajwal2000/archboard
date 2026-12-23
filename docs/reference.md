@@ -11,6 +11,11 @@ In files and agent tools it is `{ "type": "note", "text": "..." }`.
 
 Frame (`F`) and the laser pointer (`K`) are in the "More tools" menu after the eraser. While one of them is active, the button shows its icon.
 
+## Updates
+
+A new version takes over as soon as it has downloaded; the app looks for one when it loads and, at most hourly, when you return to it.
+A page you have not touched reloads by itself. Otherwise a notice stays until you press Reload, which saves first.
+
 ## Saving
 
 - Canvases are stored in the browser (IndexedDB). An edit is written 2 s after the last change, at most 15 s after the first unsaved one,

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { Canvas } from '../canvas'
+import { Notice } from '../Notice'
 import { dismissNotice, getAllActions, openContextMenu, showNotice, useUiStore } from './actions'
 import { CanvasManager } from './CanvasManager'
 import { CommandPalette } from './CommandPalette'
@@ -121,16 +122,15 @@ export function App() {
           </div>
 
           {notice && (
-            <div
+            <Notice
+              danger={notice.sticky}
               role={notice.sticky ? 'alert' : 'status'}
               aria-live={notice.sticky ? 'assertive' : 'polite'}
               onMouseEnter={() => setNoticePaused(true)}
               onMouseLeave={() => setNoticePaused(false)}
               onFocus={() => setNoticePaused(true)}
               onBlur={() => setNoticePaused(false)}
-              className={`absolute bottom-2.5 right-2.5 z-20 max-w-[min(360px,calc(100%-160px))] bg-panel border rounded-md px-3 py-2 text-[12px] text-ink flex items-center gap-2 ${
-                notice.sticky ? 'border-danger/50' : 'border-line'
-              }`}
+              className="absolute bottom-2.5 right-2.5 z-20 max-w-[min(360px,calc(100%-160px))]"
             >
               <span className="flex-1 min-w-0">{notice.message}</span>
               <button
@@ -141,7 +141,7 @@ export function App() {
               >
                 <X className="w-3.5 h-3.5" />
               </button>
-            </div>
+            </Notice>
           )}
         </main>
 

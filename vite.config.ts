@@ -45,6 +45,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,wasm}'],
         globIgnores: ['clouds/*.json'],
         cleanupOutdatedCaches: true,
+        // In the worker itself: pages already open run old code that cannot send SKIP_WAITING.
+        skipWaiting: true,
+        clientsClaim: true,
         navigateFallback: 'index.html',
         runtimeCaching: [
           {

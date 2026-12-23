@@ -15,6 +15,7 @@ export type Start = 'new' | { id: string } | { template: string } | { file: File
 export type Handle = Parameters<typeof openFileHandle>[0]
 
 export const save = flushSave
+export { hasUnsavedWork, saveFailure } from '../io'
 
 /** Shows the editor. A canvas is created before `boot`, which then opens it by its address, one step after Home in the history. */
 export async function openEditor(root: Root, start?: Start) {
