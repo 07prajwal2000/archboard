@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { addToChat, askToType } from '../ai'
 import { canvasActions } from '../canvas'
 import type { Action } from '../core/contracts'
+import { byId } from '../core/commands'
 import { useStore } from '../core/store'
 import type { Tool } from '../core/types'
 import { ioActions } from '../io'
@@ -35,6 +36,8 @@ export interface UiState {
   interchangeMode: InterchangeMode | null
   conflictDismissed: boolean
   contextMenu: ContextMenuState
+  /** The diagram open in the source editor. A null id is one not added yet. */
+  mermaid: { id: string | null; source: string } | null
   statusMessage: string
   notice: { message: string; sticky: boolean } | null
 }
@@ -65,6 +68,7 @@ export const useUiStore = create<UiState>()(() => ({
   interchangeMode: null,
   conflictDismissed: false,
   contextMenu: { open: false, x: 0, y: 0 },
+  mermaid: null,
   statusMessage: '',
   notice: null,
 }))
@@ -209,7 +213,28 @@ export function toggleLockSelection() {
   runCanvasAction('arrange.lock')
 }
 
+const SAMPLE = `flowchart LR
+  client[Client] --> api[API]
+  api --> db[(Database)]`
+/** A new diagram that never rendered, kept so that closing the editor does not throw it away. */
+let unfinished = ''
+export const keepUnfinished = (source: string) => { unfinished = source }
+
+/** Opens the Mermaid editor on a diagram, or on a new one. */
+export function openMermaid(id: string | null = null) {
+  const el = id ? byId(id) : undefined
+  if (id && (el?.type !== 'image' || el.locked)) return
+  const source = el?.type === 'image' ? el.mermaid ?? '' : unfinished || SAMPLE
+  useUiStore.setState({ mermaid: { id, source }, paletteOpen: false, shortcutsOpen: false, managerOpen: false })
+}
+
 export const uiActions: Action[] = [
+  {
+    id: 'ui.insert.mermaid',
+    label: 'Insert Mermaid diagram…',
+    group: 'Insert',
+    run: () => openMermaid(),
+  },
   // Insert / Palette / View / File (canvas handles tool.*, edit.*, arrange.*, and view zoom/grid/snap)
   {
     id: 'ui.palette',

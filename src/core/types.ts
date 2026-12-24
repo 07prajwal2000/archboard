@@ -33,7 +33,8 @@ interface Base extends Box {
 export interface ShapeElement extends Base { type: 'rect' | 'ellipse' | 'diamond' | 'note'; text: string }
 export interface TextElement extends Base { type: 'text'; text: string; autoWidth: boolean }
 export interface DrawElement extends Base { type: 'draw'; points: Point[]; pressures: number[] }
-export interface ImageElement extends Base { type: 'image'; fileId: string }
+/** `mermaid` is the diagram source the picture was rendered from. */
+export interface ImageElement extends Base { type: 'image'; fileId: string; mermaid?: string }
 export interface FrameElement extends Base { type: 'frame'; name: string }
 
 export type ArrowHead = 'none' | 'arrow' | 'triangle' | 'dot' | 'diamond' | 'one' | 'many' | 'zero-one' | 'zero-many'

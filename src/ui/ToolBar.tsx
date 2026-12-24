@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { openMermaid } from './actions'
 import {
   ArrowRight,
   Circle,
@@ -10,6 +11,7 @@ import {
   Lock,
   Minus,
   MousePointer2,
+  Workflow,
   Pencil,
   Pointer,
   Square,
@@ -208,6 +210,18 @@ function MoreTools({ active }: { active: Tool }) {
             <span className="font-mono text-[10px] text-muted">{t.keys[0].toUpperCase()}</span>
           </button>
         ))}
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => {
+            menu.current!.hidePopover()
+            openMermaid()
+          }}
+          className="w-full flex items-center gap-2 px-2 py-1.5 rounded text-left border-t border-line hover:bg-raised"
+        >
+          <Workflow className="w-3.5 h-3.5" />
+          <span className="flex-1">Mermaid diagram</span>
+        </button>
       </div>
     </>
   )

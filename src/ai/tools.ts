@@ -294,6 +294,8 @@ function update(args: Args) {
   for (const raw of args.updates as Spec[]) {
     const e = all.get(String(raw.id)) ?? fail(`No element with id "${String(raw.id)}".`)
     const { id: _, type: __, catalog: ___, ...rest } = normalize(raw)
+    // A patch would change the source and leave the old picture.
+    if (rest.mermaid !== undefined) fail('Change a Mermaid diagram with draw_mermaid and its id.')
     const bound = isLine(e) ? bind(rest, (id) => all.get(id)) : rest
     const { from: ____, to: _____, fromPort: ______, toPort: _______, label: ________, ...patch } = bound
     patches[e.id] = { ...patches[e.id], ...patch, style: { ...patches[e.id]?.style, ...(patch.style as Args) } }
@@ -336,6 +338,15 @@ const overrides: Record<string, { description: string; inputSchema: JsonSchema; 
     execute: add,
   },
   update_elements: { description: 'Change existing elements by id: move, rename, restyle, reconnect arrows.', inputSchema: updateSchema, execute: update },
+  draw_mermaid: {
+    description: agentTools.find((t) => t.name === 'draw_mermaid')!.description,
+    inputSchema: agentTools.find((t) => t.name === 'draw_mermaid')!.inputSchema,
+    async execute(args) {
+      const out = await callAgentTool('draw_mermaid', args) as { id: string }
+      reveal([out.id])
+      return out
+    },
+  },
   connect: {
     description: agentTools.find((t) => t.name === 'connect')!.description,
     inputSchema: agentTools.find((t) => t.name === 'connect')!.inputSchema,

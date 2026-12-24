@@ -204,4 +204,4 @@ export function bindAt(p: Point, zoom: number, other?: Point): BindHit | null {
   return null
 }
 
-export const canEdit = (e: Element) => !e.locked && (!!defOf(e)?.Editor || 'text' in e || 'name' in e)
+export const canEdit = (e: Element) => !e.locked && (!!defOf(e)?.Editor || 'text' in e || 'name' in e || 'mermaid' in e)

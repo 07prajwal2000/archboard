@@ -76,6 +76,8 @@ export function describeChanges(calls: Call[]): Change[] {
         return [{ text: `Add ${catalogName(a.id) ?? String(a.id)}`, ids: [] }]
       case 'insert_cloud_icon':
         return [{ text: `Add ${String(a.cloud).toUpperCase()} icon ${String(a.id)}`, ids: [] }]
+      case 'draw_mermaid':
+        return [{ text: a.id ? 'Redraw the Mermaid diagram' : 'Add a Mermaid diagram', ids: known(a.id) }]
       case 'auto_layout': {
         const ids = Array.isArray(a.ids) ? known(...a.ids) : [...existing.keys()]
         return [{ text: `Rearrange ${count(ids.length, 'object')}`, ids }]
@@ -103,6 +105,7 @@ const DOING: Record<string, [doing: string, done: string]> = {
   delete_elements: ['Deleting elements', 'Deleted elements'],
   connect: ['Connecting', 'Connected two elements'],
   auto_layout: ['Rearranging', 'Rearranged the diagram'],
+  draw_mermaid: ['Drawing a Mermaid diagram', 'Drew a Mermaid diagram'],
   insert_catalog_item: ['Adding a component', 'Added a component'],
   insert_cloud_icon: ['Adding a cloud icon', 'Added a cloud icon'],
   import_sql: ['Importing SQL', 'Imported SQL'],

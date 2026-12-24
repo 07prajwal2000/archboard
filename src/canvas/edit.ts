@@ -13,6 +13,8 @@ export function startEdit(id: string) {
   const e = byId(id)
   if (!e || !canEdit(e)) return
   finishEdit()
+  // A diagram's source is edited in a dialog owned by ui, which canvas cannot import.
+  if (e.type === 'image') return void window.dispatchEvent(new CustomEvent('archboard:mermaid', { detail: id }))
   useStore.setState({ editing: id, selection: [id] })
   openEdit(id)
 }

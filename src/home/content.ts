@@ -27,7 +27,7 @@ export const shortcuts = [
 ] as const
 
 export const tools = [
-  'describe_document', 'list_catalog', 'insert_catalog_item', 'add_elements', 'update_elements', 'delete_elements', 'connect', 'auto_layout',
+  'describe_document', 'list_catalog', 'insert_catalog_item', 'add_elements', 'draw_mermaid', 'update_elements', 'delete_elements', 'connect', 'auto_layout',
   'zoom_to_fit', 'undo', 'import_sql', 'export_sql', 'import_openapi', 'export_openapi', 'search_cloud_icons', 'insert_cloud_icon',
 ]
 

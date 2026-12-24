@@ -25,6 +25,8 @@ import {
   type RecentFolderEntry,
 } from './fs'
 import { readImage } from './images'
+import { putDiagram } from './diagram'
+import { renderMermaid } from './mermaid'
 import { docKey, kv } from './meta'
 import {
   boot,
@@ -127,6 +129,8 @@ export {
   parseFileBytes,
   parseFileText,
   readImage,
+  putDiagram,
+  renderMermaid,
   reconnectFile,
   renameDoc,
   resolveConflict,

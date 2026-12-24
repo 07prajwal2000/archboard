@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { Canvas } from '../canvas'
 import { Notice } from '../Notice'
-import { dismissNotice, getAllActions, openContextMenu, showNotice, useUiStore } from './actions'
+import { dismissNotice, getAllActions, openContextMenu, openMermaid, showNotice, useUiStore } from './actions'
 import { CanvasManager } from './CanvasManager'
 import { CommandPalette } from './CommandPalette'
 import { ConflictDialog } from './ConflictDialog'
@@ -12,6 +12,7 @@ import { EmptyState } from './EmptyState'
 import { InterchangeDialog } from './InterchangeDialog'
 import { useKeyHandler } from './keys'
 import { LibraryPanel } from './LibraryPanel'
+import { MermaidDialog } from './MermaidDialog'
 import { OpenUrlDialog } from './OpenUrlDialog'
 import { clampPanelWidth } from './panelLayout'
 import { RightPanel } from './RightPanel'
@@ -85,9 +86,12 @@ export function App() {
         showNotice(detail)
       }
     }
+    const onMermaid = (e: Event) => openMermaid((e as CustomEvent<string>).detail)
+    window.addEventListener('archboard:mermaid', onMermaid)
     window.addEventListener('archboard:open-url', onOpenUrl)
     window.addEventListener('archboard:notice', onNotice)
     return () => {
+      window.removeEventListener('archboard:mermaid', onMermaid)
       window.removeEventListener('archboard:open-url', onOpenUrl)
       window.removeEventListener('archboard:notice', onNotice)
     }
@@ -156,6 +160,7 @@ export function App() {
       <EmbedDialog />
       <InterchangeDialog />
       <ConflictDialog />
+      <MermaidDialog />
       <ContextMenu />
 
       <div role="status" aria-live="polite" className="sr-only">

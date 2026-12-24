@@ -274,6 +274,7 @@ function parseElement(raw: unknown, usedIds: Set<string>, files: Record<string, 
       const rawFileId = safeId(raw.fileId)
       const fileId = rawFileId && Object.hasOwn(files, rawFileId) ? rawFileId : ''
       const el: ImageElement = { ...base, type: 'image', fileId }
+      if (typeof raw.mermaid === 'string') el.mermaid = raw.mermaid.slice(0, 50_000)
       return el
     }
     case 'frame': {

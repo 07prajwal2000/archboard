@@ -143,9 +143,9 @@ export function CommandPalette() {
       }
     }
 
-    if (mode === 'all') {
+    {
       for (const a of getAllActions()) {
-        if (a.id === 'ui.palette') continue
+        if (a.id === 'ui.palette' || (mode !== 'all' && a.id !== 'ui.insert.mermaid')) continue
         out.push({
           id: `action:${a.id}`,
           label: a.label,

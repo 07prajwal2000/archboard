@@ -15,6 +15,7 @@ import { beginGesture, cancelGesture, commitGesture, undo, useStore } from '../c
 import type { ArrowHead, Element, LineElement } from '../core/types'
 import { elementsToOpenApi, elementsToSqlWithWarnings, openApiToElements, sqlToElements } from '../interchange'
 import { catalog, nodeAlign } from '../shapes'
+import { putDiagram } from './diagram'
 
 export interface JsonSchema {
   type?: string | string[]
@@ -144,7 +145,7 @@ export function summarizeElement(e: Element): Record<string, unknown> {
     case 'frame':
       return { ...base, name: e.name }
     case 'image':
-      return { ...base, fileId: e.fileId }
+      return { ...base, fileId: e.fileId, ...(e.mermaid !== undefined && { mermaid: e.mermaid }) }
     case 'line':
     case 'arrow':
       return {
@@ -329,6 +330,26 @@ export const agentTools: AgentTool[] = [
       const select = args.select !== false
       const ids = withUndo(() => addElements(list, select))
       return { ids }
+    },
+  },
+  {
+    name: 'draw_mermaid',
+    description:
+      'Draw a Mermaid diagram as one picture, or redraw the one with `id`. Use only when the user asks for Mermaid or to change a Mermaid diagram; otherwise use add_elements, whose elements stay editable and connectable.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        source: { type: 'string', description: 'Mermaid source. Leave colors out: they follow the theme and style.stroke and style.fill.' },
+        id: { type: 'string', description: 'An existing Mermaid diagram to replace.' },
+        x: { type: 'number', description: 'World x center of a new diagram (defaults to free space).' },
+        y: { type: 'number', description: 'World y center of a new diagram.' },
+      },
+      required: ['source'],
+      additionalProperties: false,
+    },
+    async execute(args) {
+      const at = typeof args.x === 'number' && typeof args.y === 'number' ? { x: args.x, y: args.y } : undefined
+      return { id: await putDiagram(typeof args.id === 'string' ? args.id : null, String(args.source), at) }
     },
   },
   {
@@ -635,7 +656,7 @@ export function initAgent(): () => void {
           annotations: tool.annotations,
           execute: async (input) => {
             try {
-              const result = callAgentTool(tool.name, input)
+              const result = await callAgentTool(tool.name, input)
               return { content: [{ type: 'text', text: JSON.stringify(result) }] }
             } catch (err) {
               const message = err instanceof Error ? err.message : String(err)

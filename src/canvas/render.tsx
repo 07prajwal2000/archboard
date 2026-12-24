@@ -1,12 +1,13 @@
 /** SVG for every element. Used both on the canvas and for export, so no foreignObject and no event handlers. */
 import { getStroke } from 'perfect-freehand'
-import { memo } from 'react'
+import { memo, useContext } from 'react'
 import { useStore } from '../core/store'
 import type { ArrowHead, DrawElement, Element, ImageElement, LineElement, Point, ShapeElement, Style } from '../core/types'
 import { defOf, drawPoints, fit, isLine, labelOf, type Label } from './box'
 import { add, dist, lerp, unit } from './geometry'
 import type { Route } from './line'
 import { headSize, lineLabel } from './route'
+import { ExportTheme, themeDiagram } from './theme'
 
 const paint = (c: string) => (c === 'auto' ? 'var(--color-ink)' : c)
 const stroked = (s: Style) => ({
@@ -96,9 +97,10 @@ function Note({ el }: { el: ShapeElement }) {
 
 function Picture({ el }: { el: ImageElement }) {
   const file = useStore((s) => s.doc.files[el.fileId])
+  const live = useStore((s) => s.theme), theme = useContext(ExportTheme) ?? live
   const { x, y, w, h } = el
   if (!file) return <rect x={x} y={y} width={w} height={h} fill="var(--color-raised)" stroke="var(--color-line)" />
-  return <image href={file.dataUrl} x={x} y={y} width={w} height={h} preserveAspectRatio="none" />
+  return <image href={el.mermaid === undefined ? file.dataUrl : themeDiagram(file.dataUrl, theme, el.style)} x={x} y={y} width={w} height={h} preserveAspectRatio="none" />
 }
 
 function Freehand({ el }: { el: DrawElement }) {

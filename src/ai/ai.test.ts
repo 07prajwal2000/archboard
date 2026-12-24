@@ -62,7 +62,7 @@ const diagram = ['add_elements', { elements: [
 test('only tools that change the canvas ask, and only in Ask mode', () => {
   const names = Object.keys(makeTools({ guard: async (run) => run() }))
   const asks = names.filter((n) => approvalFor(n, 'ask'))
-  expect(asks.sort()).toEqual(['add_elements', 'auto_layout', 'connect', 'delete_elements', 'import_openapi', 'import_sql', 'insert_catalog_item', 'insert_cloud_icon', 'update_elements'])
+  expect(asks.sort()).toEqual(['add_elements', 'auto_layout', 'connect', 'delete_elements', 'draw_mermaid', 'import_openapi', 'import_sql', 'insert_catalog_item', 'insert_cloud_icon', 'update_elements'])
   expect(names.filter((n) => approvalFor(n, 'auto'))).toEqual([])
   expect(names).not.toContain('undo')
 })

@@ -40,7 +40,7 @@ import type {
   Style,
   TableElement,
 } from '../core/types'
-import { duplicateSelection, runCanvasAction, toggleLockSelection, useUiStore } from './actions'
+import { duplicateSelection, runCanvasAction, toggleLockSelection, openMermaid, useUiStore } from './actions'
 import { IconPicker } from './IconPicker'
 import { ColorControl, FieldRow, GestureSlider, PropsEditor, ScrubInput, Section, SegmentedControl, sharedValue } from './InspectorControls'
 
@@ -178,6 +178,18 @@ export function Inspector() {
           </div>
         )}
 
+        {single?.type === 'image' && single.mermaid !== undefined && (
+          <Section title="Mermaid">
+            <button
+              type="button"
+              disabled={single.locked}
+              onClick={() => openMermaid(single.id)}
+              className="h-7 w-full rounded border border-line bg-raised text-[12px] text-ink hover:border-accent disabled:opacity-50"
+            >
+              Edit source
+            </button>
+          </Section>
+        )}
         {/* Transform */}
         {hasSel && (
           <Section title="Transform">

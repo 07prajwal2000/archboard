@@ -48,6 +48,7 @@ Each user message carries a short <canvas> summary. Call describe_document befor
 - api: name, baseUrl, endpoints {method, path, summary, request, response}. Arrows can attach to an endpoint by 'METHOD /path'.
 - ui: wireframe blocks. kind is one of ${UI_KINDS.join(' ')}.
 - rect, ellipse, diamond (decision) and text for everything else.
+- Mermaid: the canvas also draws Mermaid diagrams, with draw_mermaid. Use it only when the user asks for Mermaid (by name or by giving Mermaid source) or to change a diagram that already is one. For every other request build with the elements above.
 - Styles: keep the defaults. Theme-aware colors are var(--color-accent), var(--color-danger), var(--color-muted), var(--color-subnet-public). Dashed arrows mean asynchronous or optional.
 - auto_layout ignores frames; do not use it on a diagram that has them.
 
