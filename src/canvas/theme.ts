@@ -43,6 +43,8 @@ export function diagramVars({ stroke, fill }: Colors, of: (token: string) => str
     ...all('primaryBorderColor nodeBorder actorBorder labelBoxBorderColor taskBorderColor', outline('muted')),
     ...all('clusterBorder noteBorderColor', outline('line')),
     ...all('lineColor arrowheadColor signalColor actorLineColor transitionColor', pen ?? of('muted')),
+    // Sits on a dot of the line color. Mermaid's default inverts that color, which leaves grey on grey.
+    ...all('sequenceNumberColor', pen?.startsWith('#') ? contrast(pen) : of('canvas')),
     ...all('textColor titleColor signalTextColor loopTextColor erEdgeLabelColor flowchartEdgeLabelColor', pen ?? of('ink')),
     ...all('primaryTextColor nodeTextColor actorTextColor noteTextColor classText stateLabelColor taskTextColor labelTextColor erRowOddTextColor erRowEvenTextColor',
       pen ?? (paper?.startsWith('#') ? contrast(paper) : of('ink'))),
